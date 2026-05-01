@@ -46,6 +46,7 @@ abstract class BaseIntegrationTest {
 
     protected String adminToken;
     protected String doctorToken;
+    protected String nurseToken;
     protected String accountantToken;
     protected Long adminWorkerId;
     protected Long doctorWorkerId;
@@ -59,6 +60,7 @@ abstract class BaseIntegrationTest {
     void setUpBase() throws Exception {
         adminToken = loginAndExtractToken("admin.radnik", "123");
         doctorToken = loginAndExtractToken("dr.jovanovic", "123");
+        nurseToken = loginAndExtractToken("sestra.ivana", "123");
         accountantToken = loginAndExtractToken("racunovodja.rada", "123");
         adminWorkerId = findWorkerId("admin.radnik");
         doctorWorkerId = findWorkerId("dr.jovanovic");

@@ -69,6 +69,7 @@ public class DataInitializer {
             Role roleNurse = roleRepository.findByName("ROLE_MEDICAL_NURSE").stream().findFirst().orElseThrow();
             Role roleAdministrativeWorker = roleRepository.findByName("ROLE_ADMINISTRATIVE_WORKER").stream().findFirst().orElseThrow();
             Role roleAccountant = roleRepository.findByName("ROLE_ACCOUNTANT").stream().findFirst().orElseThrow();
+            Role rolePatient = roleRepository.findByName("ROLE_PATIENT").stream().findFirst().orElseThrow();
 
             Department orlDepartment = new Department();
             orlDepartment.setName("ORL");
@@ -191,6 +192,8 @@ public class DataInitializer {
                     "+381601234567",
                     Gender.FEMALE
             );
+            attachPatientUser(patientForCancellation, "petar.petrovic", "123", List.of(rolePatient), passwordEncoder, userRepository, patientRepository);
+            attachPatientUser(patientForReport, "marija.markovic", "123", List.of(rolePatient), passwordEncoder, userRepository, patientRepository);
             ExaminationType controlExaminationType = findOrCreateExaminationType(
                     examinationTypeRepository,
                     "ORL kontrolni pregled",
@@ -249,6 +252,22 @@ public class DataInitializer {
         user.setLastPasswordResetDate(new Timestamp(new Date().getTime()));
         user.setRoles(new ArrayList<>(roles));
         return user;
+    }
+
+    private void attachPatientUser(
+            Patient patient,
+            String username,
+            String password,
+            List<Role> roles,
+            PasswordEncoder passwordEncoder,
+            UserRepository userRepository,
+            PatientRepository patientRepository
+    ) {
+        User patientUser = createUser(username, password, roles, passwordEncoder);
+        patientUser = userRepository.save(patientUser);
+        patientUser.setPatient(patient);
+        patient.setUser(patientUser);
+        patientRepository.save(patient);
     }
 
     private Patient findOrCreatePatient(

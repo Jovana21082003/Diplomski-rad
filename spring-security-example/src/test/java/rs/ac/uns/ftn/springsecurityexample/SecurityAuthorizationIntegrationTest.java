@@ -2,9 +2,11 @@ package rs.ac.uns.ftn.springsecurityexample;
 
 import org.junit.jupiter.api.Test;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class SecurityAuthorizationIntegrationTest extends BaseIntegrationTest {
@@ -28,12 +30,33 @@ class SecurityAuthorizationIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void shouldForbidAdminFromViewingPatientMedicalRecord() throws Exception {
+    void shouldAllowAdminToViewPatientWithoutReports() throws Exception {
         Long patientId = createPatient("Vidljivost", "Karton");
 
         mockMvc.perform(get("/api/patients/{patientId}", patientId)
                         .header("Authorization", bearer(adminToken)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reports", hasSize(0)));
+    }
+
+    @Test
+    void shouldAllowNurseToViewPatientsWithoutReports() throws Exception {
+        Long patientId = createPatient("Sestra", "Pregled");
+
+        mockMvc.perform(get("/api/patients/{patientId}", patientId)
+                        .header("Authorization", bearer(nurseToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reports", hasSize(0)));
+    }
+
+    @Test
+    void shouldReturnCurrentUserProfileAfterLogin() throws Exception {
+        mockMvc.perform(get("/api/whoami")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("admin.radnik"))
+                .andExpect(jsonPath("$.worker.firstName").value("Ana"))
+                .andExpect(jsonPath("$.roles", hasSize(2)));
     }
 
     @Test

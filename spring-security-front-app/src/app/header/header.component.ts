@@ -20,7 +20,13 @@ export class HeaderComponent implements OnInit {
 
   userName() {
     const user = this.userService.currentUser;
-    return user?.worker?.firstName + ' ' + user?.worker?.lastName;
+    if (user?.worker) {
+      return user.worker.firstName + ' ' + user.worker.lastName;
+    }
+    if (user?.patient) {
+      return user.patient.firstName + ' ' + user.patient.lastName;
+    }
+    return user?.username || '';
   }
 
   roleNames() {

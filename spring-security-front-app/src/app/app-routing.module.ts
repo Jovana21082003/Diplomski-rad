@@ -3,6 +3,9 @@ import { RouterModule, Routes } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { SignUpComponent } from './sign-up/sign-up.component';
 import { WorkspaceComponent } from './workspace/workspace.component';
+import { WorkspaceFormComponent } from './workspace-form/workspace-form.component';
+import { DoctorExaminationDetailComponent } from './doctor-examination-detail/doctor-examination-detail.component';
+import { DoctorPatientChartComponent } from './doctor-patient-chart/doctor-patient-chart.component';
 
 const routes: Routes = [
   {
@@ -17,6 +20,18 @@ const routes: Routes = [
   {
     path: 'workspace',
     component: WorkspaceComponent,
+  },
+  {
+    path: 'workspace/new/:kind',
+    component: WorkspaceFormComponent,
+  },
+  {
+    path: 'workspace/examinations/:id',
+    component: DoctorExaminationDetailComponent,
+  },
+  {
+    path: 'workspace/patients/:id',
+    component: DoctorPatientChartComponent,
   },
   {
     path: 'signup',

@@ -46,6 +46,9 @@ public class User implements UserDetails {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Worker worker;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private Patient patient;
+
     public Long getId() {
         return id;
     }
@@ -92,6 +95,14 @@ public class User implements UserDetails {
 
     public void setWorker(Worker worker) {
         this.worker = worker;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
     }
 
     @Override

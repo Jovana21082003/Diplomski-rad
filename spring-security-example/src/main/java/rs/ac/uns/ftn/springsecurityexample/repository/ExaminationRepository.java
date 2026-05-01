@@ -12,4 +12,5 @@ public interface ExaminationRepository extends JpaRepository<Examination, Long> 
     List<Examination> findAllByNurseIdAndStatus(Long nurseId, ExaminationStatus status);
     List<Examination> findAllByPatientIdAndStatus(Long patientId, ExaminationStatus status);
     List<Examination> findAllByRoomIdAndStatus(Long roomId, ExaminationStatus status);
+    List<Examination> findAllByPatientId(Long patientId);
 }

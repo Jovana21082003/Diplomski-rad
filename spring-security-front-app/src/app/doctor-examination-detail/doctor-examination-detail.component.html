@@ -1,0 +1,106 @@
+<section class="detail-shell" *ngIf="!loading">
+  <div class="detail-header">
+    <div>
+      <h1>Pregled pacijenta</h1>
+      <p>Pregledaj termin, elektronski karton i završi pregled uz obavezan izveštaj.</p>
+    </div>
+    <div class="header-actions">
+      <button class="ghost-button" type="button" (click)="openPatientChart()">Otvori karton</button>
+      <button class="ghost-button" type="button" (click)="backToWorkspace()">Nazad na raspored</button>
+    </div>
+  </div>
+
+  <div class="status-banner" *ngIf="notice" [class.error]="noticeType === 'error'">
+    {{ notice }}
+  </div>
+
+  <div class="detail-grid" *ngIf="examination && patient">
+    <section class="detail-card">
+      <h2>Termin</h2>
+      <dl class="info-list">
+        <div>
+          <dt>Pacijent</dt>
+          <dd>{{ examination.patientName }}</dd>
+        </div>
+        <div>
+          <dt>Termin</dt>
+          <dd>{{ formatDateTime(examination.scheduledAt) }}</dd>
+        </div>
+        <div>
+          <dt>Planiran završetak</dt>
+          <dd>{{ formatDateTime(examination.plannedEndAt) }}</dd>
+        </div>
+        <div>
+          <dt>Ordinacija</dt>
+          <dd>{{ examination.roomLabel }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{{ examination.status }}</dd>
+        </div>
+        <div>
+          <dt>Vrsta</dt>
+          <dd>{{ examination.examinationTypeName || examination.examinationKind }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="detail-card chart-preview-card">
+      <h2>Elektronski karton</h2>
+      <div class="chart-preview-grid">
+        <article class="mini-stat">
+          <span>JMBG</span>
+          <strong>{{ patient.jmbg }}</strong>
+        </article>
+        <article class="mini-stat">
+          <span>Karton</span>
+          <strong>#{{ patient.medicalRecordId }}</strong>
+        </article>
+        <article class="mini-stat">
+          <span>Izveštaji</span>
+          <strong>{{ patient.reports?.length || 0 }}</strong>
+        </article>
+      </div>
+
+      <div class="reports-block">
+        <div class="reports-head">
+          <h3>Prethodni izveštaji</h3>
+          <button class="ghost-button small-button" type="button" (click)="openPatientChart()">Prikaži ceo karton</button>
+        </div>
+        <div *ngIf="previewReports.length; else noReports" class="report-list">
+          <article class="report-card" *ngFor="let report of previewReports">
+            <div class="report-meta">
+              <strong>{{ report.doctorName }}</strong>
+              <span>{{ formatDateTime(report.createdAt) }}</span>
+            </div>
+            <p>{{ report.findingText }}</p>
+          </article>
+        </div>
+        <ng-template #noReports>
+          <p class="empty-copy">Pacijent trenutno nema prethodnih izveštaja u kartonu.</p>
+        </ng-template>
+      </div>
+    </section>
+  </div>
+
+  <section class="detail-card completion-card" *ngIf="canComplete">
+    <h2>Završi pregled</h2>
+    <p>Sva polja su obavezna. Tek nakon čuvanja pregled prelazi u završene i izveštaj se dodaje u karton pacijenta.</p>
+
+    <form [formGroup]="completionForm" class="form-grid" (ngSubmit)="submitCompletion()">
+      <label>
+        <span>Vreme završetka pregleda</span>
+        <input type="datetime-local" formControlName="performedAt" />
+      </label>
+      <label class="full-span">
+        <span>Izveštaj pregleda</span>
+        <textarea rows="8" formControlName="findingText" placeholder="Unesi kompletan nalaz i preporuku."></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="saving">
+          {{ saving ? 'Čuvanje...' : 'Završi pregled i sačuvaj izveštaj' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</section>

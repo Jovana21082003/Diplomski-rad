@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface PatientRepository extends JpaRepository<Patient, Long> {
     Optional<Patient> findByJmbg(String jmbg);
     boolean existsByJmbg(String jmbg);
+    Optional<Patient> findByUserUsername(String username);
 }

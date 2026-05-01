@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.springsecurityexample.dto.CreatePatientRequest;
@@ -34,24 +35,27 @@ public class PatientManagementController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('ROLE_DOCTOR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_MEDICAL_NURSE', 'ROLE_DOCTOR')")
     @Operation(summary = "Lista svih pacijenata")
-    public ResponseEntity<List<PatientResponse>> findAll() {
-        return ResponseEntity.ok(patientManagementService.findAll());
+    public ResponseEntity<List<PatientResponse>> findAll(Authentication authentication) {
+        boolean includeReports = hasDoctorRole(authentication);
+        return ResponseEntity.ok(patientManagementService.findAll().stream()
+                .map(patient -> sanitizePatient(patient, includeReports))
+                .toList());
     }
 
     @GetMapping("/{patientId}")
-    @PreAuthorize("hasAuthority('ROLE_DOCTOR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_MEDICAL_NURSE', 'ROLE_DOCTOR')")
     @Operation(summary = "Pacijent po ID-u")
-    public ResponseEntity<PatientResponse> findById(@PathVariable Long patientId) {
-        return ResponseEntity.ok(patientManagementService.findById(patientId));
+    public ResponseEntity<PatientResponse> findById(@PathVariable Long patientId, Authentication authentication) {
+        return ResponseEntity.ok(sanitizePatient(patientManagementService.findById(patientId), hasDoctorRole(authentication)));
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAuthority('ROLE_DOCTOR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_MEDICAL_NURSE', 'ROLE_DOCTOR')")
     @Operation(summary = "Pretraga pacijenta po JMBG-u")
-    public ResponseEntity<PatientResponse> findByJmbg(@RequestParam String jmbg) {
-        return ResponseEntity.ok(patientManagementService.findByJmbg(jmbg));
+    public ResponseEntity<PatientResponse> findByJmbg(@RequestParam String jmbg, Authentication authentication) {
+        return ResponseEntity.ok(sanitizePatient(patientManagementService.findByJmbg(jmbg), hasDoctorRole(authentication)));
     }
 
     @PostMapping("/{patientId}/reports")
@@ -59,5 +63,17 @@ public class PatientManagementController {
     @Operation(summary = "Dodavanje izvestaja u pacijentov karton")
     public ResponseEntity<PatientResponse> addReport(@PathVariable Long patientId, @RequestBody CreateReportRequest request) {
         return ResponseEntity.ok(patientManagementService.addReport(patientId, request));
+    }
+
+    private boolean hasDoctorRole(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_DOCTOR".equals(authority.getAuthority()));
+    }
+
+    private PatientResponse sanitizePatient(PatientResponse patient, boolean includeReports) {
+        if (!includeReports) {
+            patient.setReports(List.of());
+        }
+        return patient;
     }
 }

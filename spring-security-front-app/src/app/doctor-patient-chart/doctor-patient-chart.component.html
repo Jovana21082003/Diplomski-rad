@@ -1,0 +1,81 @@
+<section class="chart-shell" *ngIf="!loading && patient">
+  <div class="chart-header">
+    <div>
+      <p class="eyebrow">Elektronski karton</p>
+      <h1>{{ patientFullName }}</h1>
+      <p class="subtitle">Pregled osnovnih podataka, istorije izveštaja i kartona pacijenta.</p>
+    </div>
+    <button class="ghost-button" type="button" (click)="backToPatients()">Nazad na pacijente</button>
+  </div>
+
+  <div class="status-banner" *ngIf="notice" [class.error]="noticeType === 'error'">
+    {{ notice }}
+  </div>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <span>JMBG</span>
+      <strong>{{ patient.jmbg }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Karton</span>
+      <strong>#{{ patient.medicalRecordId }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Kontakt</span>
+      <strong>{{ patient.phone || patient.email || 'Nije uneto' }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Izveštaji</span>
+      <strong>{{ patient.reports?.length || 0 }}</strong>
+    </article>
+  </section>
+
+  <div class="chart-layout">
+    <section class="chart-card profile-card">
+      <h2>Profil pacijenta</h2>
+      <dl class="profile-list">
+        <div>
+          <dt>Ime i prezime</dt>
+          <dd>{{ patientFullName }}</dd>
+        </div>
+        <div>
+          <dt>Pol</dt>
+          <dd>{{ patient.gender === 'FEMALE' ? 'Ženski' : 'Muški' }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ patient.email || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Telefon</dt>
+          <dd>{{ patient.phone || '—' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="chart-card history-card">
+      <div class="card-head">
+        <h2>Istorija izveštaja</h2>
+        <span>{{ patient.reports?.length || 0 }} ukupno</span>
+      </div>
+
+      <div *ngIf="patient.reports?.length; else emptyReports" class="timeline">
+        <article class="timeline-item" *ngFor="let report of patient.reports">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-meta">
+              <strong>{{ report.doctorName || 'Lekar' }}</strong>
+              <span>{{ formatDateTime(report.createdAt) }}</span>
+            </div>
+            <p>{{ report.findingText }}</p>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #emptyReports>
+        <p class="empty-copy">Pacijent trenutno nema sačuvanih izveštaja u elektronskom kartonu.</p>
+      </ng-template>
+    </section>
+  </div>
+</section>

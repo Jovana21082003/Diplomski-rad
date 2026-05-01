@@ -16,6 +16,14 @@ export class ClinicService {
     return this.apiService.get(this.config.patients_url);
   }
 
+  getPatient(id: number) {
+    return this.apiService.get(`${this.config.patients_url}/${id}`);
+  }
+
+  getMyMedicalRecord() {
+    return this.apiService.get(`${this.config.patients_url.replace('/patients', '')}/patient-portal/medical-record`);
+  }
+
   createPatient(payload: any) {
     return this.apiService.post(this.config.patients_url, JSON.stringify(payload));
   }
@@ -56,8 +64,20 @@ export class ClinicService {
     return this.apiService.get(this.config.examinations_url);
   }
 
+  getMyExaminations() {
+    return this.apiService.get(`${this.config.examinations_url.replace('/examinations', '')}/patient-portal/examinations`);
+  }
+
+  getExamination(id: number) {
+    return this.apiService.get(`${this.config.examinations_url}/${id}`);
+  }
+
   createExamination(payload: any) {
     return this.apiService.post(this.config.examinations_url, JSON.stringify(payload));
+  }
+
+  completeExamination(id: number, payload: any) {
+    return this.apiService.patch(`${this.config.examinations_url}/${id}/complete`, JSON.stringify(payload));
   }
 
   cancelExamination(id: number, payload: any = {}) {

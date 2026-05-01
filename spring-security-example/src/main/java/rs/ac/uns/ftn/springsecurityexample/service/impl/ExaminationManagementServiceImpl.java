@@ -125,13 +125,37 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         if (examination.getStatus() != ExaminationStatus.SCHEDULED) {
             throw new ResponseStatusException(BAD_REQUEST, "Samo zakazan pregled moze biti zavrsen.");
         }
+        if (request == null || request.getDoctorId() == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Lekar koji zavrsava pregled je obavezan.");
+        }
+        if (request.getFindingText() == null || request.getFindingText().isBlank()) {
+            throw new ResponseStatusException(BAD_REQUEST, "Tekst izvestaja je obavezan za zavrsavanje pregleda.");
+        }
+        if (reportRepository.existsByExaminationId(examinationId)) {
+            throw new ResponseStatusException(BAD_REQUEST, "Izvestaj za ovaj pregled vec postoji.");
+        }
+
+        Doctor doctor = doctorRepository.findById(request.getDoctorId())
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Lekar nije pronadjen."));
+        if (!doctor.getId().equals(examination.getDoctor().getId())) {
+            throw new ResponseStatusException(BAD_REQUEST, "Pregled moze da zavrsi samo lekar kome je dodeljen.");
+        }
 
         LocalDateTime performedAt = request != null && request.getPerformedAt() != null
                 ? request.getPerformedAt()
                 : LocalDateTime.now();
 
+        Report report = new Report();
+        report.setDoctor(doctor);
+        report.setFindingText(request.getFindingText());
+        report.setCreatedAt(performedAt);
+        report.setMedicalRecord(examination.getPatient().getMedicalRecord());
+        report.setExamination(examination);
+
+        examination.getPatient().getMedicalRecord().getReports().add(report);
         examination.setPerformedAt(performedAt);
         examination.setStatus(ExaminationStatus.COMPLETED);
+        reportRepository.save(report);
         return mapToResponse(examinationRepository.save(examination));
     }
 
@@ -176,6 +200,11 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         return examinationRepository.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    @Override
+    public ExaminationResponse findById(Long examinationId) {
+        return mapToResponse(findExamination(examinationId));
     }
 
     private Examination findExamination(Long examinationId) {

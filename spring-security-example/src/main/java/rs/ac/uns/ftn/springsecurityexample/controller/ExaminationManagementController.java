@@ -63,6 +63,13 @@ public class ExaminationManagementController {
         return ResponseEntity.ok(examinationManagementService.addReport(examinationId, request));
     }
 
+    @GetMapping("/{examinationId}")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_MEDICAL_NURSE', 'ROLE_DOCTOR')")
+    @Operation(summary = "Pregled po ID-u")
+    public ResponseEntity<ExaminationResponse> findById(@PathVariable Long examinationId) {
+        return ResponseEntity.ok(examinationManagementService.findById(examinationId));
+    }
+
     @GetMapping
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Lista svih pregleda")

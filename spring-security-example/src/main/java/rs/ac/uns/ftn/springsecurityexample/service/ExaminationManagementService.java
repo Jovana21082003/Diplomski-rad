@@ -15,4 +15,5 @@ public interface ExaminationManagementService {
     ExaminationResponse complete(Long examinationId, CompleteExaminationRequest request);
     PatientResponse addReport(Long examinationId, CreateExaminationReportRequest request);
     List<ExaminationResponse> findAll();
+    ExaminationResponse findById(Long examinationId);
 }

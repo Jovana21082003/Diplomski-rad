@@ -25,27 +25,18 @@ class ExaminationWorkflowIntegrationTest extends BaseIntegrationTest {
                         .header("Authorization", bearer(doctorToken))
                         .content("""
                                 {
-                                  "performedAt": "%s"
-                                }
-                                """.formatted(format(start.plusMinutes(30)))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("COMPLETED"));
-
-        mockMvc.perform(post("/api/examinations/{examinationId}/report", examinationId)
-                        .contentType(APPLICATION_JSON)
-                        .header("Authorization", bearer(doctorToken))
-                        .content("""
-                                {
+                                  "performedAt": "%s",
                                   "doctorId": %d,
                                   "findingText": "Pregled uspesno zavrsen i evidentiran."
                                 }
-                                """.formatted(doctorWorkerId)))
+                                """.formatted(format(start.plusMinutes(30)), doctorWorkerId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.reports[0].findingText").value("Pregled uspesno zavrsen i evidentiran."));
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
 
         mockMvc.perform(get("/api/patients/{patientId}", patientId)
                         .header("Authorization", bearer(doctorToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.reports[0].doctorId").value(doctorWorkerId));
+                .andExpect(jsonPath("$.reports[0].doctorId").value(doctorWorkerId))
+                .andExpect(jsonPath("$.reports[0].findingText").value("Pregled uspesno zavrsen i evidentiran."));
     }
 }

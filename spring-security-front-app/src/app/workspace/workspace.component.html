@@ -1,327 +1,346 @@
 <section class="workspace-shell" *ngIf="currentUser as user">
-  <header class="workspace-hero">
-    <div>
-      <p class="eyebrow">Administracija klinike</p>
-      <h1>Radni prostor za ORL kliniku</h1>
-      <p class="hero-copy">
-        Pregled pacijenata, radnika i pregleda na jednom mestu. Termin se zakazuje samo ako su slobodni lekar,
-        pacijent i ordinacija.
-      </p>
-    </div>
-    <div class="hero-meta">
-      <div class="meta-card">
-        <span class="meta-label">Ulogovani korisnik</span>
-        <strong>{{ user.worker?.firstName }} {{ user.worker?.lastName }}</strong>
-        <div class="role-pills">
-          <span *ngFor="let role of roleNames(user)" class="role-pill">{{ role }}</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
   <div class="status-banner" *ngIf="notice" [class.error]="noticeType === 'error'">
     {{ notice }}
   </div>
 
-  <section class="summary-grid" *ngIf="!loading">
-    <article class="summary-card">
-      <span>Pacijenti</span>
-      <strong>{{ patients.length }}</strong>
-    </article>
-    <article class="summary-card">
-      <span>Radnici</span>
-      <strong>{{ employees.length }}</strong>
-    </article>
-    <article class="summary-card">
-      <span>Pregledi</span>
-      <strong>{{ examinations.length }}</strong>
-    </article>
-    <article class="summary-card">
-      <span>Ordinacije i prostorije</span>
-      <strong>{{ rooms.length }}</strong>
-    </article>
-  </section>
+  <mat-tab-group class="workspace-tabs" [(selectedIndex)]="activeTabIndex" *ngIf="!loading && isPatient">
+    <mat-tab label="Moj karton">
+      <section class="panel panel-wide" *ngIf="patientRecord">
+        <div class="panel-head">
+          <h2>Elektronski karton</h2>
+          <p>Pregled tvog kartona i svih do sada evidentiranih izveštaja.</p>
+        </div>
 
-  <mat-tab-group class="workspace-tabs" [(selectedIndex)]="activeTabIndex" *ngIf="!loading">
-    <mat-tab label="Pacijenti">
-      <div class="workspace-grid">
-        <section class="panel" *ngIf="canManageAdmin">
-          <div class="panel-head">
-            <h2>Dodavanje pacijenta</h2>
-            <p>Administrativni radnik unosi osnovne podatke i backend automatski formira karton.</p>
-          </div>
-          <form [formGroup]="patientForm" class="form-grid" (ngSubmit)="submitPatient()">
-            <label>
-              <span>JMBG</span>
-              <input type="text" formControlName="jmbg" />
-            </label>
-            <label>
-              <span>Ime</span>
-              <input type="text" formControlName="firstName" />
-            </label>
-            <label>
-              <span>Prezime</span>
-              <input type="text" formControlName="lastName" />
-            </label>
-            <label>
-              <span>Email</span>
-              <input type="email" formControlName="email" />
-            </label>
-            <label>
-              <span>Telefon</span>
-              <input type="text" formControlName="phone" />
-            </label>
-            <label>
-              <span>Pol</span>
-              <select formControlName="gender">
-                <option value="FEMALE">Ženski</option>
-                <option value="MALE">Muški</option>
-              </select>
-            </label>
-            <button class="primary-button" type="submit" [disabled]="savingPatient">Dodaj pacijenta</button>
-          </form>
+        <section class="patient-summary-grid">
+          <article class="patient-summary-card">
+            <span>Pacijent</span>
+            <strong>{{ patientRecord.firstName }} {{ patientRecord.lastName }}</strong>
+          </article>
+          <article class="patient-summary-card">
+            <span>JMBG</span>
+            <strong>{{ patientRecord.jmbg }}</strong>
+          </article>
+          <article class="patient-summary-card">
+            <span>Karton</span>
+            <strong>#{{ patientRecord.medicalRecordId }}</strong>
+          </article>
+          <article class="patient-summary-card">
+            <span>Izveštaji</span>
+            <strong>{{ patientRecord.reports?.length || 0 }}</strong>
+          </article>
         </section>
 
-        <section class="panel panel-wide">
-          <div class="panel-head">
+        <div class="patient-record-layout">
+          <section class="patient-record-card">
+            <h3>Osnovni podaci</h3>
+            <dl class="patient-info-list">
+              <div>
+                <dt>Email</dt>
+                <dd>{{ patientRecord.email || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Telefon</dt>
+                <dd>{{ patientRecord.phone || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Pol</dt>
+                <dd>{{ patientRecord.gender === 'FEMALE' ? 'Ženski' : 'Muški' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="patient-record-card">
+            <div class="panel-head">
+              <h3>Izveštaji</h3>
+              <p>Svi evidentirani nalazi i mišljenja lekara.</p>
+            </div>
+
+            <div *ngIf="patientRecord.reports?.length; else emptyPatientReports" class="patient-timeline">
+              <article class="patient-timeline-item" *ngFor="let report of patientRecord.reports">
+                <div class="patient-timeline-marker"></div>
+                <div class="patient-timeline-content">
+                  <div class="patient-timeline-meta">
+                    <strong>{{ report.doctorName || 'Lekar' }}</strong>
+                    <span>{{ formatSchedule(report.createdAt) }}</span>
+                  </div>
+                  <p>{{ report.findingText }}</p>
+                </div>
+              </article>
+            </div>
+
+            <ng-template #emptyPatientReports>
+              <p class="empty-copy">Trenutno nema dostupnih izveštaja u kartonu.</p>
+            </ng-template>
+          </section>
+        </div>
+      </section>
+    </mat-tab>
+
+    <mat-tab label="Moji pregledi">
+      <section class="panel panel-wide">
+        <div class="panel-head">
+          <h2>Pregledi</h2>
+          <p>Pregled zakazanih, otkazanih i obavljenih termina uz filtriranje po statusu i datumu.</p>
+        </div>
+
+        <div class="doctor-filters patient-filters">
+          <label class="filter-field">
+            <span>Status pregleda</span>
+            <select [(ngModel)]="patientStatusFilter">
+              <option value="ALL">Svi statusi</option>
+              <option value="SCHEDULED">Zakazani</option>
+              <option value="COMPLETED">Obavljeni</option>
+              <option value="CANCELLED">Otkazani</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Datum pregleda</span>
+            <input type="date" [(ngModel)]="patientDateFilter" />
+          </label>
+          <button *ngIf="patientDateFilter" class="ghost-button" type="button" (click)="clearPatientDateFilter()">Prikaži sve datume</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Lekar</th>
+                <th>Vrsta</th>
+                <th>Ordinacija</th>
+                <th>Termin</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let examination of filteredPatientExaminations; trackBy: trackById">
+                <td>{{ examination.id }}</td>
+                <td>{{ examination.doctorName }}</td>
+                <td>{{ examination.examinationTypeName || examination.examinationKind }}</td>
+                <td>{{ examination.roomLabel }}</td>
+                <td>{{ formatSchedule(examination.scheduledAt) }}</td>
+                <td>
+                  <span class="status-pill" [class.cancelled]="examination.status === 'CANCELLED'" [class.completed]="examination.status === 'COMPLETED'">
+                    {{ examination.status }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </mat-tab>
+  </mat-tab-group>
+
+  <mat-tab-group class="workspace-tabs" [(selectedIndex)]="activeTabIndex" *ngIf="!loading && isDoctor">
+    <mat-tab label="Moj raspored">
+      <section class="panel panel-wide">
+        <div class="panel-head">
+          <h2>Zakazani pregledi</h2>
+          <p>Pregledi koje treba da obaviš, raspoređeni po datumima kao agenda.</p>
+        </div>
+
+        <div class="doctor-filters">
+          <label class="filter-field">
+            <span>Izaberi datum</span>
+            <input type="date" [(ngModel)]="doctorDateFilter" />
+          </label>
+          <button *ngIf="doctorDateFilter" class="ghost-button" type="button" (click)="clearDoctorDateFilter()">Prikaži sve</button>
+        </div>
+
+        <div *ngIf="doctorAgendaGroups.length; else noDoctorSchedule" class="agenda-groups">
+          <section class="agenda-group" *ngFor="let group of doctorAgendaGroups">
+            <div class="agenda-date">{{ group.dateLabel }}</div>
+            <div class="agenda-list">
+              <a class="agenda-card" *ngFor="let examination of group.items" [routerLink]="['/workspace/examinations', examination.id]">
+                <div class="agenda-time">
+                  <strong>{{ formatTime(examination.scheduledAt) }}</strong>
+                  <span>{{ formatTime(examination.plannedEndAt) }}</span>
+                </div>
+                <div class="agenda-body">
+                  <strong>{{ examination.patientName }}</strong>
+                  <span>{{ examination.roomLabel }} · {{ examination.examinationTypeName || examination.examinationKind }}</span>
+                </div>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <ng-template #noDoctorSchedule>
+          <p class="empty-copy">Trenutno nemaš zakazanih pregleda za obradu.</p>
+        </ng-template>
+      </section>
+    </mat-tab>
+
+    <mat-tab label="Pacijenti">
+      <section class="panel panel-wide">
+        <div class="panel-head panel-head-inline">
+          <div>
+            <h2>Pacijenti u sistemu</h2>
+            <p>Doktor ima uvid u pacijente i direktan pristup elektronskom kartonu i izveštajima.</p>
+          </div>
+          <label class="search-field">
+            <span>Pretraga po imenu i prezimenu</span>
+            <input type="text" [(ngModel)]="doctorPatientSearch" placeholder="Na primer Ana Anić" />
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pacijent</th>
+                <th>JMBG</th>
+                <th>Kontakt</th>
+                <th>Karton</th>
+                <th>Izveštaji</th>
+                <th>Akcija</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let patient of filteredDoctorPatients; trackBy: trackById">
+                <td>{{ patient.id }}</td>
+                <td>{{ patient.firstName }} {{ patient.lastName }}</td>
+                <td>{{ patient.jmbg }}</td>
+                <td>{{ patient.phone || patient.email || '—' }}</td>
+                <td>#{{ patient.medicalRecordId }}</td>
+                <td>{{ patient.reports?.length || 0 }}</td>
+                <td>
+                  <a class="ghost-button button-link" [routerLink]="['/workspace/patients', patient.id]">Otvori karton</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </mat-tab>
+  </mat-tab-group>
+
+  <mat-tab-group class="workspace-tabs" [(selectedIndex)]="activeTabIndex" *ngIf="!loading && !isDoctor && !isPatient">
+    <mat-tab label="Pacijenti">
+      <section class="panel panel-wide">
+        <div class="panel-head panel-head-inline">
+          <div>
             <h2>Pacijenti u sistemu</h2>
             <p>Pregled osnovnih podataka i identifikatora kartona.</p>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Pacijent</th>
-                  <th>JMBG</th>
-                  <th>Kontakt</th>
-                  <th>Karton</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let patient of patients; trackBy: trackById">
-                  <td>{{ patient.id }}</td>
-                  <td>{{ patient.firstName }} {{ patient.lastName }}</td>
-                  <td>{{ patient.jmbg }}</td>
-                  <td>{{ patient.phone || patient.email || '—' }}</td>
-                  <td>#{{ patient.medicalRecordId }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+          <a *ngIf="canManageAdmin" class="primary-button button-link" routerLink="/workspace/new/patient">Dodaj pacijenta</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pacijent</th>
+                <th>JMBG</th>
+                <th>Kontakt</th>
+                <th>Karton</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let patient of patients; trackBy: trackById">
+                <td>{{ patient.id }}</td>
+                <td>{{ patient.firstName }} {{ patient.lastName }}</td>
+                <td>{{ patient.jmbg }}</td>
+                <td>{{ patient.phone || patient.email || '—' }}</td>
+                <td>#{{ patient.medicalRecordId }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </mat-tab>
 
     <mat-tab label="Radnici">
-      <div class="workspace-grid">
-        <section class="panel" *ngIf="canManageAdmin">
-          <div class="panel-head">
-            <h2>Dodavanje radnika</h2>
-            <p>Podržani su lekar, medicinski tehničar, administrativni radnik i računovođa.</p>
-          </div>
-          <form [formGroup]="employeeForm" class="form-grid" (ngSubmit)="submitEmployee()">
-            <label><span>Korisničko ime</span><input type="text" formControlName="username" /></label>
-            <label><span>Lozinka</span><input type="text" formControlName="password" /></label>
-            <label><span>Ime</span><input type="text" formControlName="firstName" /></label>
-            <label><span>Prezime</span><input type="text" formControlName="lastName" /></label>
-            <label><span>Email</span><input type="email" formControlName="email" /></label>
-            <label>
-              <span>Kategorija</span>
-              <select formControlName="employeeCategory">
-                <option value="MEDICAL">Medicinsko osoblje</option>
-                <option value="NON_MEDICAL">Nemedicinsko osoblje</option>
-              </select>
-            </label>
-            <label *ngIf="isMedicalEmployee()">
-              <span>Tip medicinskog osoblja</span>
-              <select formControlName="medicalStaffType">
-                <option value="DOCTOR">Lekar</option>
-                <option value="MEDICAL_TECHNICIAN">Medicinski tehničar</option>
-              </select>
-            </label>
-            <label *ngIf="!isMedicalEmployee()">
-              <span>Tip nemedicinskog osoblja</span>
-              <select formControlName="nonMedicalStaffType">
-                <option value="ADMINISTRATIVE_WORKER">Administrativni radnik</option>
-                <option value="ACCOUNTANT">Računovođa</option>
-              </select>
-            </label>
-            <label *ngIf="isMedicalEmployee()"><span>Stručno zvanje</span><input type="text" formControlName="professionalTitle" /></label>
-            <label *ngIf="isMedicalEmployee()"><span>Nivo obrazovanja</span><input type="text" formControlName="educationLevel" /></label>
-            <label *ngIf="isMedicalEmployee()">
-              <span>Odeljenje</span>
-              <select formControlName="departmentId">
-                <option *ngFor="let department of departments" [value]="department.id">{{ department.name }}</option>
-              </select>
-            </label>
-            <label *ngIf="isDoctorFlow()"><span>Specijalizacija</span><input type="text" formControlName="specialization" /></label>
-            <label *ngIf="isDoctorFlow()"><span>Subspecijalizacija</span><input type="text" formControlName="subspecialization" /></label>
-            <label *ngIf="isTechnicianFlow()"><span>Profil</span><input type="text" formControlName="profile" /></label>
-            <label>
-              <span>Nadređeni</span>
-              <select formControlName="supervisorId">
-                <option [ngValue]="null">Bez nadređenog</option>
-                <option *ngFor="let employee of employees" [ngValue]="employee.id">
-                  {{ employee.firstName }} {{ employee.lastName }}
-                </option>
-              </select>
-            </label>
-            <button class="primary-button" type="submit" [disabled]="savingEmployee">Dodaj radnika</button>
-          </form>
-        </section>
-
-        <section class="panel panel-wide">
-          <div class="panel-head">
+      <section class="panel panel-wide">
+        <div class="panel-head panel-head-inline">
+          <div>
             <h2>Pregled radnika</h2>
             <p>Spisak svih zaposlenih sa tipom, odeljenjem i ulogom u sistemu.</p>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Radnik</th>
-                  <th>Kategorija</th>
-                  <th>Tip</th>
-                  <th>Odeljenje</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let employee of employees; trackBy: trackById">
-                  <td>{{ employee.id }}</td>
-                  <td>{{ employee.firstName }} {{ employee.lastName }}</td>
-                  <td>{{ employee.employeeCategory === 'MEDICAL' ? 'Medicinsko' : 'Nemedicinsko' }}</td>
-                  <td>{{ employee.medicalStaffType || employee.nonMedicalStaffType }}</td>
-                  <td>{{ employee.departmentName || '—' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+          <a *ngIf="canManageAdmin" class="primary-button button-link" routerLink="/workspace/new/employee">Dodaj radnika</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Radnik</th>
+                <th>Kategorija</th>
+                <th>Tip</th>
+                <th>Odeljenje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let employee of employees; trackBy: trackById">
+                <td>{{ employee.id }}</td>
+                <td>{{ employee.firstName }} {{ employee.lastName }}</td>
+                <td>{{ employee.employeeCategory === 'MEDICAL' ? 'Medicinsko' : 'Nemedicinsko' }}</td>
+                <td>{{ employee.medicalStaffType || employee.nonMedicalStaffType }}</td>
+                <td>{{ employee.departmentName || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </mat-tab>
 
     <mat-tab label="Pregledi">
-      <div class="workspace-grid">
-        <section class="panel" *ngIf="canManageAdmin">
-          <div class="panel-head">
-            <h2>Zakazivanje pregleda</h2>
-            <p>Backend proverava overlap za lekara, pacijenta, tehničara i ordinaciju.</p>
-          </div>
-          <form [formGroup]="examinationForm" class="form-grid" (ngSubmit)="submitExamination()">
-            <label>
-              <span>Pacijent</span>
-              <select formControlName="patientId">
-                <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.firstName }} {{ patient.lastName }}</option>
-              </select>
-            </label>
-            <label>
-              <span>Lekar</span>
-              <select formControlName="doctorId">
-                <option *ngFor="let doctor of doctorOptions" [ngValue]="doctor.id">{{ doctor.firstName }} {{ doctor.lastName }}</option>
-              </select>
-            </label>
-            <label>
-              <span>Medicinski tehničar</span>
-              <select formControlName="nurseId">
-                <option [ngValue]="null">Bez tehničara</option>
-                <option *ngFor="let nurse of nurseOptions" [ngValue]="nurse.id">{{ nurse.firstName }} {{ nurse.lastName }}</option>
-              </select>
-            </label>
-            <label>
-              <span>Ordinacija</span>
-              <select formControlName="roomId">
-                <option *ngFor="let room of ordinationOptions" [ngValue]="room.id">{{ room.label }}</option>
-              </select>
-            </label>
-            <label>
-              <span>Tip pregleda</span>
-              <select formControlName="examinationKind">
-                <option value="GENERAL">Opšti</option>
-                <option value="PREOPERATIVE">Preoperativni</option>
-              </select>
-            </label>
-            <label><span>Datum i vreme</span><input type="datetime-local" formControlName="scheduledAt" /></label>
-            <label *ngIf="isGeneralExam()">
-              <span>Vrsta pregleda</span>
-              <select formControlName="examinationTypeId">
-                <option *ngFor="let type of examinationTypes" [ngValue]="type.id">
-                  {{ type.name }} ({{ type.durationMinutes }} min)
-                </option>
-              </select>
-            </label>
-            <label *ngIf="!isGeneralExam()"><span>Trajanje (min)</span><input type="number" formControlName="durationMinutes" /></label>
-            <label *ngIf="!isGeneralExam()"><span>ASA klasifikacija</span>
-              <select formControlName="asaClassification">
-                <option value="ASA_I">ASA I</option>
-                <option value="ASA_II">ASA II</option>
-                <option value="ASA_III">ASA III</option>
-                <option value="ASA_IV">ASA IV</option>
-                <option value="ASA_V">ASA V</option>
-              </select>
-            </label>
-            <label class="full-span" *ngIf="!isGeneralExam()"><span>Poruka za operaciju</span><textarea rows="4" formControlName="operationMessage"></textarea></label>
-            <button class="primary-button" type="submit" [disabled]="savingExamination">Zakaži pregled</button>
-          </form>
-        </section>
-
-        <section class="panel panel-wide">
-          <div class="panel-head">
+      <section class="panel panel-wide">
+        <div class="panel-head panel-head-inline">
+          <div>
             <h2>Pregled zakazanih termina</h2>
             <p>Spisak svih pregleda sa statusom i osnovnim detaljima.</p>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Pacijent</th>
-                  <th>Lekar</th>
-                  <th>Ordinacija</th>
-                  <th>Termin</th>
-                  <th>Status</th>
-                  <th *ngIf="canManageAdmin">Akcija</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let examination of examinations; trackBy: trackById">
-                  <td>{{ examination.id }}</td>
-                  <td>{{ examination.patientName }}</td>
-                  <td>{{ examination.doctorName }}</td>
-                  <td>{{ examination.roomLabel }}</td>
-                  <td>{{ examination.scheduledAt[2] }}.{{ examination.scheduledAt[1] }}.{{ examination.scheduledAt[0] }} {{ examination.scheduledAt[3] }}:{{ examination.scheduledAt[4] | number:'2.0-0' }}</td>
-                  <td>
-                    <span class="status-pill" [class.cancelled]="examination.status === 'CANCELLED'" [class.completed]="examination.status === 'COMPLETED'">
-                      {{ examination.status }}
-                    </span>
-                  </td>
-                  <td *ngIf="canManageAdmin">
-                    <button class="ghost-button" type="button" (click)="cancelExamination(examination)" [disabled]="examination.status !== 'SCHEDULED'">
-                      Otkaži
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+          <a *ngIf="canManageAdmin" class="primary-button button-link" routerLink="/workspace/new/examination">Zakaži pregled</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pacijent</th>
+                <th>Lekar</th>
+                <th>Ordinacija</th>
+                <th>Termin</th>
+                <th>Status</th>
+                <th *ngIf="canManageAdmin">Akcija</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let examination of examinations; trackBy: trackById">
+                <td>{{ examination.id }}</td>
+                <td>{{ examination.patientName }}</td>
+                <td>{{ examination.doctorName }}</td>
+                <td>{{ examination.roomLabel }}</td>
+                <td>{{ examination.scheduledAt[2] }}.{{ examination.scheduledAt[1] }}.{{ examination.scheduledAt[0] }} {{ examination.scheduledAt[3] }}:{{ examination.scheduledAt[4] | number:'2.0-0' }}</td>
+                <td>
+                  <span class="status-pill" [class.cancelled]="examination.status === 'CANCELLED'" [class.completed]="examination.status === 'COMPLETED'">
+                    {{ examination.status }}
+                  </span>
+                </td>
+                <td *ngIf="canManageAdmin">
+                  <button class="ghost-button" type="button" (click)="cancelExamination(examination)" [disabled]="examination.status !== 'SCHEDULED'">
+                    Otkaži
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </mat-tab>
 
-    <mat-tab label="Šifarnici" *ngIf="canManageAdmin || canManageExaminationTypes">
-      <div class="workspace-grid">
+    <mat-tab label="Organizacija" *ngIf="canManageAdmin || canManageExaminationTypes">
+      <div class="catalog-grid">
         <section class="panel" *ngIf="canManageExaminationTypes">
-          <div class="panel-head">
-            <h2>Vrste pregleda</h2>
-            <p>Administrativni radnik održava trajanja i nazive tipova opštih pregleda.</p>
+          <div class="panel-head panel-head-inline">
+            <div>
+              <h2>Vrste pregleda</h2>
+              <p>Administrativni radnik održava trajanja i nazive tipova opštih pregleda.</p>
+            </div>
+            <a class="primary-button button-link" routerLink="/workspace/new/examination-type">Dodaj vrstu</a>
           </div>
-          <form [formGroup]="examinationTypeForm" class="form-grid" (ngSubmit)="submitExaminationType()">
-            <label><span>Naziv</span><input type="text" formControlName="name" /></label>
-            <label><span>Trajanje (min)</span><input type="number" formControlName="durationMinutes" /></label>
-            <label class="full-span"><span>Opis</span><textarea rows="4" formControlName="description"></textarea></label>
-            <button class="primary-button" type="submit" [disabled]="savingCatalog">Dodaj vrstu pregleda</button>
-          </form>
 
           <ul class="data-list">
             <li *ngFor="let type of examinationTypes">
@@ -332,15 +351,13 @@
         </section>
 
         <section class="panel" *ngIf="canManageAdmin">
-          <div class="panel-head">
-            <h2>Odeljenja</h2>
-            <p>Admin može da dodaje nova odeljenja.</p>
+          <div class="panel-head panel-head-inline">
+            <div>
+              <h2>Odeljenja</h2>
+              <p>Admin može da dodaje nova odeljenja.</p>
+            </div>
+            <a class="primary-button button-link" routerLink="/workspace/new/department">Dodaj odeljenje</a>
           </div>
-          <form [formGroup]="departmentForm" class="form-grid" (ngSubmit)="submitDepartment()">
-            <label><span>Naziv</span><input type="text" formControlName="name" /></label>
-            <label><span>Lokacija</span><input type="text" formControlName="location" /></label>
-            <button class="primary-button" type="submit" [disabled]="savingCatalog">Dodaj odeljenje</button>
-          </form>
 
           <ul class="data-list">
             <li *ngFor="let department of departments">
@@ -351,28 +368,13 @@
         </section>
 
         <section class="panel" *ngIf="canManageAdmin">
-          <div class="panel-head">
-            <h2>Prostorije</h2>
-            <p>Dodavanje soba, sala i ordinacija po odeljenjima.</p>
+          <div class="panel-head panel-head-inline">
+            <div>
+              <h2>Prostorije</h2>
+              <p>Dodavanje soba, sala i ordinacija po odeljenjima.</p>
+            </div>
+            <a class="primary-button button-link" routerLink="/workspace/new/room">Dodaj prostoriju</a>
           </div>
-          <form [formGroup]="roomForm" class="form-grid" (ngSubmit)="submitRoom()">
-            <label><span>Oznaka</span><input type="text" formControlName="label" /></label>
-            <label>
-              <span>Tip prostorije</span>
-              <select formControlName="roomType">
-                <option value="ORDINATION">Ordinacija</option>
-                <option value="HALL">Sala</option>
-                <option value="ROOM">Soba</option>
-              </select>
-            </label>
-            <label>
-              <span>Odeljenje</span>
-              <select formControlName="departmentId">
-                <option *ngFor="let department of departments" [ngValue]="department.id">{{ department.name }}</option>
-              </select>
-            </label>
-            <button class="primary-button" type="submit" [disabled]="savingCatalog">Dodaj prostoriju</button>
-          </form>
 
           <ul class="data-list">
             <li *ngFor="let room of rooms">

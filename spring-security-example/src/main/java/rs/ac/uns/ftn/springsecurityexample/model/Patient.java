@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.springsecurityexample.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 @Entity
@@ -33,6 +34,11 @@ public class Patient {
     @JsonIgnore
     @OneToOne(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)
     private MedicalRecord medicalRecord;
+
+    @JsonIgnoreProperties({"password", "roles", "authorities", "worker", "patient", "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
 
     public Long getId() {
         return id;
@@ -96,5 +102,13 @@ public class Patient {
 
     public void setMedicalRecord(MedicalRecord medicalRecord) {
         this.medicalRecord = medicalRecord;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

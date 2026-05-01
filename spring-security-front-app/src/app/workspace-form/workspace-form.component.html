@@ -1,0 +1,193 @@
+<section class="form-shell" *ngIf="formKind">
+  <div class="form-header">
+    <div>
+      <h1>{{ pageTitle }}</h1>
+      <p>{{ pageDescription }}</p>
+    </div>
+    <button class="ghost-button" type="button" (click)="backToWorkspace()">Nazad na pregled</button>
+  </div>
+
+  <div class="status-banner" *ngIf="notice" [class.error]="noticeType === 'error'">
+    {{ notice }}
+  </div>
+
+  <section class="form-card" *ngIf="!loading">
+    <form [formGroup]="form" class="form-grid" (ngSubmit)="submit()">
+      <ng-container [ngSwitch]="formKind">
+        <ng-container *ngSwitchCase="'patient'">
+          <label>
+            <span>JMBG</span>
+            <input type="text" formControlName="jmbg" />
+          </label>
+          <label>
+            <span>Ime</span>
+            <input type="text" formControlName="firstName" />
+          </label>
+          <label>
+            <span>Prezime</span>
+            <input type="text" formControlName="lastName" />
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" formControlName="email" />
+          </label>
+          <label>
+            <span>Telefon</span>
+            <input type="text" formControlName="phone" />
+          </label>
+          <label>
+            <span>Pol</span>
+            <select formControlName="gender">
+              <option value="FEMALE">Ženski</option>
+              <option value="MALE">Muški</option>
+            </select>
+          </label>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'employee'">
+          <label><span>Korisničko ime</span><input type="text" formControlName="username" /></label>
+          <label><span>Lozinka</span><input type="text" formControlName="password" /></label>
+          <label><span>Ime</span><input type="text" formControlName="firstName" /></label>
+          <label><span>Prezime</span><input type="text" formControlName="lastName" /></label>
+          <label><span>Email</span><input type="email" formControlName="email" /></label>
+          <label>
+            <span>Kategorija</span>
+            <select formControlName="employeeCategory">
+              <option value="MEDICAL">Medicinsko osoblje</option>
+              <option value="NON_MEDICAL">Nemedicinsko osoblje</option>
+            </select>
+          </label>
+          <label *ngIf="isMedicalEmployee()">
+            <span>Tip medicinskog osoblja</span>
+            <select formControlName="medicalStaffType">
+              <option value="DOCTOR">Lekar</option>
+              <option value="MEDICAL_TECHNICIAN">Medicinski tehničar</option>
+            </select>
+          </label>
+          <label *ngIf="!isMedicalEmployee()">
+            <span>Tip nemedicinskog osoblja</span>
+            <select formControlName="nonMedicalStaffType">
+              <option value="ADMINISTRATIVE_WORKER">Administrativni radnik</option>
+              <option value="ACCOUNTANT">Računovođa</option>
+            </select>
+          </label>
+          <label *ngIf="isMedicalEmployee()"><span>Stručno zvanje</span><input type="text" formControlName="professionalTitle" /></label>
+          <label *ngIf="isMedicalEmployee()"><span>Nivo obrazovanja</span><input type="text" formControlName="educationLevel" /></label>
+          <label *ngIf="isMedicalEmployee()">
+            <span>Odeljenje</span>
+            <select formControlName="departmentId">
+              <option *ngFor="let department of departments" [ngValue]="department.id">{{ department.name }}</option>
+            </select>
+          </label>
+          <label *ngIf="isDoctorFlow()"><span>Specijalizacija</span><input type="text" formControlName="specialization" /></label>
+          <label *ngIf="isDoctorFlow()"><span>Subspecijalizacija</span><input type="text" formControlName="subspecialization" /></label>
+          <label *ngIf="isTechnicianFlow()"><span>Profil</span><input type="text" formControlName="profile" /></label>
+          <label>
+            <span>Nadređeni</span>
+            <select formControlName="supervisorId">
+              <option [ngValue]="null">Bez nadređenog</option>
+              <option *ngFor="let employee of employees" [ngValue]="employee.id">
+                {{ employee.firstName }} {{ employee.lastName }}
+              </option>
+            </select>
+          </label>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'examination'">
+          <label>
+            <span>Pacijent</span>
+            <select formControlName="patientId">
+              <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.firstName }} {{ patient.lastName }}</option>
+            </select>
+          </label>
+          <label>
+            <span>Lekar</span>
+            <select formControlName="doctorId">
+              <option *ngFor="let doctor of doctorOptions" [ngValue]="doctor.id">{{ doctor.firstName }} {{ doctor.lastName }}</option>
+            </select>
+          </label>
+          <label>
+            <span>Medicinski tehničar</span>
+            <select formControlName="nurseId">
+              <option [ngValue]="null">Bez tehničara</option>
+              <option *ngFor="let nurse of nurseOptions" [ngValue]="nurse.id">{{ nurse.firstName }} {{ nurse.lastName }}</option>
+            </select>
+          </label>
+          <label>
+            <span>Ordinacija</span>
+            <select formControlName="roomId">
+              <option *ngFor="let room of ordinationOptions" [ngValue]="room.id">{{ room.label }}</option>
+            </select>
+          </label>
+          <label>
+            <span>Tip pregleda</span>
+            <select formControlName="examinationKind">
+              <option value="GENERAL">Opšti</option>
+              <option value="PREOPERATIVE">Preoperativni</option>
+            </select>
+          </label>
+          <label><span>Datum i vreme</span><input type="datetime-local" formControlName="scheduledAt" /></label>
+          <label *ngIf="isGeneralExam()">
+            <span>Vrsta pregleda</span>
+            <select formControlName="examinationTypeId">
+              <option *ngFor="let type of examinationTypes" [ngValue]="type.id">
+                {{ type.name }} ({{ type.durationMinutes }} min)
+              </option>
+            </select>
+          </label>
+          <label *ngIf="!isGeneralExam()"><span>Trajanje (min)</span><input type="number" formControlName="durationMinutes" /></label>
+          <label *ngIf="!isGeneralExam()">
+            <span>ASA klasifikacija</span>
+            <select formControlName="asaClassification">
+              <option value="ASA_I">ASA I</option>
+              <option value="ASA_II">ASA II</option>
+              <option value="ASA_III">ASA III</option>
+              <option value="ASA_IV">ASA IV</option>
+              <option value="ASA_V">ASA V</option>
+            </select>
+          </label>
+          <label class="full-span" *ngIf="!isGeneralExam()">
+            <span>Poruka za operaciju</span>
+            <textarea rows="4" formControlName="operationMessage"></textarea>
+          </label>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'department'">
+          <label><span>Naziv</span><input type="text" formControlName="name" /></label>
+          <label><span>Lokacija</span><input type="text" formControlName="location" /></label>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'room'">
+          <label><span>Oznaka</span><input type="text" formControlName="label" /></label>
+          <label>
+            <span>Tip prostorije</span>
+            <select formControlName="roomType">
+              <option value="ORDINATION">Ordinacija</option>
+              <option value="HALL">Sala</option>
+              <option value="ROOM">Soba</option>
+            </select>
+          </label>
+          <label>
+            <span>Odeljenje</span>
+            <select formControlName="departmentId">
+              <option *ngFor="let department of departments" [ngValue]="department.id">{{ department.name }}</option>
+            </select>
+          </label>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'examination-type'">
+          <label><span>Naziv</span><input type="text" formControlName="name" /></label>
+          <label><span>Trajanje (min)</span><input type="number" formControlName="durationMinutes" /></label>
+          <label class="full-span"><span>Opis</span><textarea rows="4" formControlName="description"></textarea></label>
+        </ng-container>
+      </ng-container>
+
+      <div class="form-actions">
+        <button class="ghost-button" type="button" (click)="backToWorkspace()">Otkaži</button>
+        <button class="primary-button" type="submit" [disabled]="saving">
+          {{ saving ? 'Čuvanje...' : submitLabel }}
+        </button>
+      </div>
+    </form>
+  </section>
+</section>
