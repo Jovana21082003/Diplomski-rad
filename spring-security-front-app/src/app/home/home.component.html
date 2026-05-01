@@ -1,0 +1,60 @@
+<section class="landing-shell">
+  <div class="landing-copy">
+    <p class="eyebrow">Digitalna administracija ORL klinike</p>
+    <h1>Jedno mesto za pacijente, osoblje i raspored pregleda.</h1>
+    <p class="lead">
+      Administrativni radnik brzo zakazuje preglede, prati zauzetost ordinacija i vodi evidenciju o radnicima,
+      dok lekar i računovođa dobijaju tačno one funkcije koje su im potrebne.
+    </p>
+
+    <div class="feature-grid">
+      <article>
+        <strong>Pacijenti i kartoni</strong>
+        <span>Centralizovan pregled pacijenata sa jasnim tokovima za pregled i izveštaj.</span>
+      </article>
+      <article>
+        <strong>Pametno zakazivanje</strong>
+        <span>Zaštićeno od overlap-a lekara, pacijenta, tehničara i ordinacije.</span>
+      </article>
+      <article>
+        <strong>Uloge i dozvole</strong>
+        <span>Admin, lekar, tehničar i računovođa vide samo ono što treba.</span>
+      </article>
+    </div>
+  </div>
+
+  <aside class="login-panel">
+    <div class="login-card">
+      <p class="panel-kicker">Pristup sistemu</p>
+      <h2>Log in</h2>
+      <p class="panel-copy">Prijavi se i otvori svoj radni prostor.</p>
+
+      <p *ngIf="notification" class="notification error">{{ notification }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
+        <label>
+          <span>Korisničko ime</span>
+          <input type="text" formControlName="username" placeholder="admin.radnik" />
+        </label>
+        <label>
+          <span>Lozinka</span>
+          <input type="password" formControlName="password" placeholder="123" />
+        </label>
+        <button class="primary-button" type="submit" [disabled]="submitted">
+          {{ submitted ? 'Prijavljivanje...' : 'Uđi u aplikaciju' }}
+        </button>
+      </form>
+
+      <div class="seed-info">
+        <div>
+          <strong>Admin</strong>
+          <span>admin.radnik / 123</span>
+        </div>
+        <div>
+          <strong>Lekar</strong>
+          <span>dr.jovanovic / 123</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</section>

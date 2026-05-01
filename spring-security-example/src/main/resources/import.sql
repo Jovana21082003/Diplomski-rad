@@ -1,0 +1,9 @@
+-- Lozinke su hesovane pomocu BCrypt algoritma
+-- Lozinka za sve inicijalne naloge je 123
+
+INSERT INTO ROLE (name) VALUES ('ROLE_USER');
+INSERT INTO ROLE (name) VALUES ('ROLE_ADMIN');
+INSERT INTO ROLE (name) VALUES ('ROLE_DOCTOR');
+INSERT INTO ROLE (name) VALUES ('ROLE_MEDICAL_NURSE');
+INSERT INTO ROLE (name) VALUES ('ROLE_ADMINISTRATIVE_WORKER');
+INSERT INTO ROLE (name) VALUES ('ROLE_ACCOUNTANT');

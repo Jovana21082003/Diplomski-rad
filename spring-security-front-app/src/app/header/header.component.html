@@ -1,0 +1,31 @@
+<header class="app-header">
+  <a class="brand" routerLink="/">
+    <span class="brand-mark">ORL</span>
+    <div>
+      <strong>Klinika Workspace</strong>
+      <small>Pregledi, pacijenti i osoblje</small>
+    </div>
+  </a>
+
+  <nav class="header-actions">
+    <a *ngIf="!hasSignedIn()" class="header-link" routerLink="/">Početna</a>
+    <a *ngIf="hasSignedIn()" class="header-link" routerLink="/workspace">Radni prostor</a>
+
+    <ng-container *ngIf="!hasSignedIn(); else signedInBlock">
+      <a class="header-button" routerLink="/login">Log in</a>
+    </ng-container>
+
+    <ng-template #signedInBlock>
+      <button class="user-chip" [matMenuTriggerFor]="userMenu" type="button">
+        <span>{{ userName() }}</span>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="menu-roles">
+          <span *ngFor="let role of roleNames()">{{ role }}</span>
+        </div>
+        <button mat-menu-item routerLink="/workspace">Otvori radni prostor</button>
+        <button mat-menu-item (click)="logout()">Odjava</button>
+      </mat-menu>
+    </ng-template>
+  </nav>
+</header>

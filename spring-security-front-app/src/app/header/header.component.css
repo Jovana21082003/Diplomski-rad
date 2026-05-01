@@ -1,0 +1,104 @@
+:host {
+  position: relative;
+  z-index: 10;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  backdrop-filter: blur(18px);
+  background: rgba(247, 243, 236, 0.78);
+  border-bottom: 1px solid rgba(27, 53, 77, 0.08);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #18615b, #0f4e49);
+  color: white;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.brand strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.brand small {
+  color: var(--color-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.header-link {
+  color: var(--color-muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.header-button,
+.user-chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.header-button {
+  background: var(--color-accent);
+  color: white;
+}
+
+.user-chip {
+  background: rgba(24, 97, 91, 0.12);
+  color: var(--color-accent-strong);
+}
+
+.menu-roles {
+  padding: 0.75rem 1rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    padding: 1rem;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+  
+  
+  

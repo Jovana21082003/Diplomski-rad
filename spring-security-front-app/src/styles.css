@@ -1,0 +1,42 @@
+:root {
+  --color-bg: #f7f3ec;
+  --color-bg-soft: #efe7d8;
+  --color-text: #1b354d;
+  --color-muted: #5e6f7f;
+  --color-accent: #18615b;
+  --color-accent-strong: #0f4e49;
+  --surface-elevated: rgba(255, 251, 246, 0.88);
+  --surface-stroke: rgba(27, 53, 77, 0.1);
+  --shadow-card: 0 28px 60px rgba(27, 53, 77, 0.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(24, 97, 91, 0.14), transparent 28%),
+    radial-gradient(circle at top right, rgba(211, 149, 60, 0.16), transparent 24%),
+    linear-gradient(180deg, var(--color-bg) 0%, #fbf8f3 54%, var(--color-bg-soft) 100%);
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.mat-mdc-tab-group,
+.mat-tab-group {
+  --mdc-theme-primary: var(--color-accent);
+}
