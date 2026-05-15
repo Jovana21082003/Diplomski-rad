@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.springsecurityexample.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,7 +29,7 @@ public class DepartmentManagementController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Dodavanje odeljenja")
-    public ResponseEntity<DepartmentResponse> create(@RequestBody CreateDepartmentRequest request) {
+    public ResponseEntity<DepartmentResponse> create(@Valid @RequestBody CreateDepartmentRequest request) {
         return new ResponseEntity<>(departmentManagementService.create(request), HttpStatus.CREATED);
     }
 

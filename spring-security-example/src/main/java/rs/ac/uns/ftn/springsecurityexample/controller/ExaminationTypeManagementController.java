@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.springsecurityexample.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,7 +29,7 @@ public class ExaminationTypeManagementController {
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_ADMINISTRATIVE_WORKER')")
     @Operation(summary = "Dodavanje vrste pregleda")
-    public ResponseEntity<ExaminationTypeResponse> create(@RequestBody CreateExaminationTypeRequest request) {
+    public ResponseEntity<ExaminationTypeResponse> create(@Valid @RequestBody CreateExaminationTypeRequest request) {
         return new ResponseEntity<>(examinationTypeManagementService.create(request), HttpStatus.CREATED);
     }
 

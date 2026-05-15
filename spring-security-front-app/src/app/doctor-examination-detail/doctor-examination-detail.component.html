@@ -42,6 +42,10 @@
           <dt>Vrsta</dt>
           <dd>{{ examination.examinationTypeName || examination.examinationKind }}</dd>
         </div>
+        <div *ngIf="isPreoperativeExamination && examination.operationId">
+          <dt>Operacija</dt>
+          <dd>#{{ examination.operationId }}</dd>
+        </div>
       </dl>
     </section>
 
@@ -87,6 +91,144 @@
     <h2>Završi pregled</h2>
     <p>Sva polja su obavezna. Tek nakon čuvanja pregled prelazi u završene i izveštaj se dodaje u karton pacijenta.</p>
 
+    <div class="calculator-shell">
+      <div class="calculator-toggle">
+        <div>
+          <h3>Pedijatrijski ORL kalkulator</h3>
+          <p>Otvorite demo kalkulator doziranja kada želite pomoć pri formulisanju terapije u izveštaju.</p>
+        </div>
+        <button class="ghost-button small-button" type="button" (click)="toggleDosageCalculator()">
+          {{ showDosageCalculator ? 'Zatvori kalkulator' : 'Otvori kalkulator' }}
+        </button>
+      </div>
+
+      <div class="dosage-calculator-card" *ngIf="showDosageCalculator">
+        <div class="dosage-grid">
+          <label>
+            <span>Preparat</span>
+            <select [(ngModel)]="selectedDosageProduct" [ngModelOptions]="{ standalone: true }">
+              <option [ngValue]="null">Odaberi preparat</option>
+              <option *ngFor="let product of dosageProducts" [ngValue]="product">
+                {{ product.displayName }}
+              </option>
+            </select>
+          </label>
+          <label>
+            <span>Uzrast - godine</span>
+            <input type="number" min="0" [(ngModel)]="dosageAgeYears" [ngModelOptions]="{ standalone: true }" />
+          </label>
+          <label>
+            <span>Uzrast - dodatni meseci</span>
+            <input type="number" min="0" max="11" [(ngModel)]="dosageAdditionalMonths" [ngModelOptions]="{ standalone: true }" />
+          </label>
+          <label>
+            <span>Težina (kg)</span>
+            <input type="number" min="0" step="0.1" [(ngModel)]="dosageWeightKg" [ngModelOptions]="{ standalone: true }" />
+          </label>
+        </div>
+
+        <div class="dosage-actions">
+          <button class="ghost-button small-button" type="button" (click)="calculateDosage()" [disabled]="dosageLoading">
+            {{ dosageLoading ? 'Obračun...' : 'Izračunaj dozu' }}
+          </button>
+        </div>
+
+        <div class="literature-message" *ngIf="dosageMessage" [class.error]="dosageMessageType === 'error'">
+          {{ dosageMessage }}
+        </div>
+
+        <div class="dosage-result-card" *ngIf="dosageResult">
+          <div class="dosage-result-head">
+            <div>
+              <strong>{{ dosageResult.displayName }}</strong>
+              <span>{{ dosageResult.strengthDescription }}</span>
+            </div>
+            <button class="ghost-button small-button" type="button" (click)="insertDosageIntoReport()">
+              Ubaci u izveštaj
+            </button>
+          </div>
+
+          <div class="dosage-stat-grid">
+            <article class="mini-stat">
+              <span>Pacijent</span>
+              <strong>{{ formatAge(dosageResult.patientAgeMonths) }}, {{ dosageResult.patientWeightKg }} kg</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Doza po primeni</span>
+              <strong>{{ dosageResult.dosePerAdministrationMg != null ? (dosageResult.dosePerAdministrationMg + ' mg') : 'N/A' }}</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Praktična količina</span>
+              <strong>{{ dosageResult.practicalAmountPerAdministration }} {{ dosageResult.practicalUnit }}</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Učestalost</span>
+              <strong>{{ dosageResult.frequencyPerDay }} puta dnevno</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Ukupno dnevno</span>
+              <strong>{{ dosageResult.totalDailyPracticalAmount != null ? (dosageResult.totalDailyPracticalAmount + ' ' + dosageResult.practicalUnit) : 'N/A' }}</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Trajanje</span>
+              <strong>{{ formatDuration(dosageResult.durationMinDays, dosageResult.durationMaxDays) || 'N/A' }}</strong>
+            </article>
+          </div>
+
+          <p class="dosage-copy" *ngIf="dosageResult.administrationInstruction">{{ dosageResult.administrationInstruction }}</p>
+          <div class="dosage-warning-list" *ngIf="dosageResult.warnings?.length">
+            <p *ngFor="let warning of dosageResult.warnings">{{ warning }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="semantic-search-card">
+      <div class="semantic-head">
+        <div>
+          <h3>Semantička pretraga literature</h3>
+          <p>Pretraži ORL radove po pitanju, dijagnozi ili terapijskoj nedoumici. Noviji radovi imaju blagi prioritet.</p>
+        </div>
+        <button class="ghost-button small-button" type="button" (click)="searchLiterature()" [disabled]="searchingLiterature">
+          {{ searchingLiterature ? 'Pretraga...' : 'Pretraži radove' }}
+        </button>
+      </div>
+
+      <label class="full-span">
+        <span>Pitanje za literaturu</span>
+        <textarea
+          rows="4"
+          [(ngModel)]="semanticQuery"
+          [ngModelOptions]="{ standalone: true }"
+          placeholder="Na primer: Koje su preporuke za diferencijalnu dijagnostiku hroničnog rinosinuzitisa sa polipima?"></textarea>
+      </label>
+
+      <div class="literature-message" *ngIf="literatureMessage" [class.error]="literatureMessageType === 'error'">
+        {{ literatureMessage }}
+      </div>
+
+      <div class="literature-results" *ngIf="literatureResults.length">
+        <article class="literature-result-card" *ngFor="let result of literatureResults">
+          <div class="literature-result-meta">
+            <div>
+              <strong>{{ result.title }}</strong>
+              <span>{{ result.fileName }}</span>
+            </div>
+            <div class="literature-badges">
+              <span *ngIf="result.publicationYear">{{ result.publicationYear }}</span>
+              <span>Skor {{ result.rankingScore }}</span>
+            </div>
+          </div>
+          <p>{{ result.excerpt }}</p>
+          <div class="literature-actions">
+            <button class="ghost-button small-button" type="button" (click)="insertExcerptIntoReport(result.excerpt)">
+              Ubaci u izveštaj
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
     <form [formGroup]="completionForm" class="form-grid" (ngSubmit)="submitCompletion()">
       <label>
         <span>Vreme završetka pregleda</span>
@@ -95,6 +237,14 @@
       <label class="full-span">
         <span>Izveštaj pregleda</span>
         <textarea rows="8" formControlName="findingText" placeholder="Unesi kompletan nalaz i preporuku."></textarea>
+      </label>
+      <label class="full-span approval-field" *ngIf="isPreoperativeExamination">
+        <span>Mišljenje za planiranu operaciju</span>
+        <select formControlName="approvedForOperation">
+          <option [ngValue]="null">Odaberi mišljenje</option>
+          <option [ngValue]="true">Pacijent je odobren za operaciju</option>
+          <option [ngValue]="false">Pacijent nije odobren za operaciju</option>
+        </select>
       </label>
       <div class="form-actions">
         <button class="primary-button" type="submit" [disabled]="saving">

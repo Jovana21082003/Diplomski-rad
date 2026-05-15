@@ -19,6 +19,9 @@ public class Report {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "approved_for_operation")
+    private Boolean approvedForOperation;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "medical_record_id", nullable = false)
@@ -54,6 +57,14 @@ public class Report {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getApprovedForOperation() {
+        return approvedForOperation;
+    }
+
+    public void setApprovedForOperation(Boolean approvedForOperation) {
+        this.approvedForOperation = approvedForOperation;
     }
 
     public MedicalRecord getMedicalRecord() {

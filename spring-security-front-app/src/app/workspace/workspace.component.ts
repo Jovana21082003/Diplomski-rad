@@ -1,6 +1,20 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ClinicService, UserService } from '../service';
+import { FormKind, WorkspaceFormSavedEvent } from '../workspace-form/workspace-form.component';
+
+type WorkspaceSection = 'record' | 'schedule' | 'patients' | 'employees' | 'examinations' | 'operations' | 'organization';
+
+interface SidebarSection {
+  key: WorkspaceSection;
+  label: string;
+  description: string;
+}
+
+interface QuickAction {
+  kind: FormKind;
+  label: string;
+}
 
 @Component({
   selector: 'app-workspace',
@@ -16,27 +30,33 @@ export class WorkspaceComponent implements OnInit {
   rooms: any[] = [];
   examinationTypes: any[] = [];
   examinations: any[] = [];
+  operations: any[] = [];
   doctorDateFilter = '';
   doctorPatientSearch = '';
   patientDateFilter = '';
   patientStatusFilter = 'ALL';
 
   loading = false;
-  activeTabIndex = 0;
+  activeSection: WorkspaceSection = 'patients';
+  openFormKind: FormKind | null = null;
   notice = '';
   noticeType: 'success' | 'error' = 'success';
 
   constructor(
     private clinicService: ClinicService,
     public userService: UserService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.loadWorkspace();
     this.route.queryParamMap.subscribe(params => {
-      const tab = params.get('tab');
-      this.activeTabIndex = this.resolveTabIndex(tab);
+      const nextSection = this.resolveSection(params.get('tab'));
+      const nextForm = this.resolveForm(params.get('form'));
+
+      this.activeSection = nextSection;
+      this.openFormKind = nextForm && this.sectionForForm(nextForm) === nextSection ? nextForm : null;
     });
   }
 
@@ -62,6 +82,58 @@ export class WorkspaceComponent implements OnInit {
 
   get doctorWorkerId(): number | null {
     return this.currentUser?.worker?.id || null;
+  }
+
+  get visibleSections(): SidebarSection[] {
+    if (this.isPatient) {
+      return [
+        { key: 'record', label: 'Moj karton', description: 'Lični podaci i izveštaji' },
+        { key: 'examinations', label: 'Moji pregledi', description: 'Statusi, termini i istorija' },
+        { key: 'operations', label: 'Moj raspored operacija', description: 'Potvrđeni operativni termini' }
+      ];
+    }
+
+    if (this.isDoctor) {
+      return [
+        { key: 'schedule', label: 'Moj raspored', description: 'Dnevna agenda pregleda' },
+        { key: 'patients', label: 'Pacijenti', description: 'Pretraga i kartoni pacijenata' },
+        { key: 'operations', label: 'Moj raspored operacija', description: 'Potvrđeni operativni termini' }
+      ];
+    }
+
+    const sections: SidebarSection[] = [
+      { key: 'patients', label: 'Pacijenti', description: 'Osnovni podaci i kartoni' },
+      { key: 'employees', label: 'Radnici', description: 'Zaposleni i njihove uloge' },
+      { key: 'examinations', label: 'Pregledi', description: 'Zakazivanja i statusi termina' },
+      { key: 'operations', label: 'Operacije', description: 'Timovi, avansi i potvrde' }
+    ];
+
+    if (this.canManageAdmin || this.canManageExaminationTypes) {
+      sections.push({ key: 'organization', label: 'Organizacija', description: 'Vrste, odeljenja i prostorije' });
+    }
+
+    return sections;
+  }
+
+  get quickActions(): QuickAction[] {
+    const actions: QuickAction[] = [];
+
+    if (this.canManageAdmin) {
+      actions.push(
+        { kind: 'patient', label: 'Dodaj pacijenta' },
+        { kind: 'employee', label: 'Dodaj radnika' },
+        { kind: 'examination', label: 'Zakaži pregled' },
+        { kind: 'operation', label: 'Planiraj operaciju' },
+        { kind: 'department', label: 'Novo odeljenje' },
+        { kind: 'room', label: 'Nova prostorija' }
+      );
+    }
+
+    if (this.canManageAdmin || this.canManageExaminationTypes) {
+      actions.push({ kind: 'examination-type', label: 'Nova vrsta pregleda' });
+    }
+
+    return actions;
   }
 
   get doctorScheduledExaminations(): any[] {
@@ -121,67 +193,71 @@ export class WorkspaceComponent implements OnInit {
     return Array.from(groups.values());
   }
 
-  private loadWorkspace(): void {
-    this.loading = true;
-    this.notice = '';
+  get sortedOperations(): any[] {
+    return [...this.operations]
+      .sort((left, right) => this.toTimestamp(left.scheduledAt) - this.toTimestamp(right.scheduledAt));
+  }
 
-    if (this.isPatient) {
-      this.loadPatientWorkspace();
+  selectSection(section: WorkspaceSection): void {
+    this.activeSection = section;
+
+    if (this.openFormKind && this.sectionForForm(this.openFormKind) !== section) {
+      this.openFormKind = null;
+    }
+
+    this.syncQueryParams();
+  }
+
+  openInlineForm(kind: FormKind): void {
+    if (!this.canOpenKind(kind)) {
       return;
     }
 
-    this.clinicService.getPatients().subscribe({
-      next: (patients) => this.patients = patients,
-      error: () => this.patients = []
-    });
+    this.activeSection = this.sectionForForm(kind);
+    this.openFormKind = kind;
+    this.syncQueryParams();
+  }
 
-    this.clinicService.getEmployees().subscribe({
-      next: (employees) => this.employees = employees,
-      error: () => this.employees = []
-    });
+  closeInlineForm(): void {
+    this.openFormKind = null;
+    this.syncQueryParams();
+  }
 
-    this.clinicService.getDepartments().subscribe({
-      next: (departments) => this.departments = departments,
-      error: () => this.departments = []
-    });
+  onFormSaved(event: WorkspaceFormSavedEvent): void {
+    this.openFormKind = null;
+    this.activeSection = this.resolveSection(event.tab);
+    this.flash(event.message, 'success');
+    this.syncQueryParams();
+    this.loadWorkspace();
+  }
 
-    this.clinicService.getRooms().subscribe({
-      next: (rooms) => this.rooms = rooms,
-      error: () => this.rooms = []
-    });
-
-    this.clinicService.getExaminationTypes().subscribe({
-      next: (types) => this.examinationTypes = types,
-      error: () => this.examinationTypes = []
-    });
-
-    this.clinicService.getExaminations().subscribe({
-      next: (examinations) => {
-        this.examinations = examinations;
-        this.loading = false;
+  confirmAdvancePayment(operation: any): void {
+    this.clinicService.confirmOperationAdvancePayment(operation.id, { paid: true }).subscribe({
+      next: () => {
+        this.flash('Avans je evidentiran kao plaćen.', 'success');
+        this.loadWorkspace();
       },
-      error: () => {
-        this.examinations = [];
-        this.loading = false;
-      }
+      error: (error) => this.flash(this.extractMessage(error, 'Potvrda avansa nije uspela.'), 'error')
     });
   }
 
-  private loadPatientWorkspace(): void {
-    this.clinicService.getMyMedicalRecord().subscribe({
-      next: (record) => this.patientRecord = record,
-      error: () => this.patientRecord = null
-    });
-
-    this.clinicService.getMyExaminations().subscribe({
-      next: (examinations) => {
-        this.patientExaminations = examinations;
-        this.loading = false;
+  confirmOperation(operation: any): void {
+    this.clinicService.confirmOperation(operation.id).subscribe({
+      next: () => {
+        this.flash('Operacija je uspešno potvrđena.', 'success');
+        this.loadWorkspace();
       },
-      error: () => {
-        this.patientExaminations = [];
-        this.loading = false;
-      }
+      error: (error) => this.flash(this.extractMessage(error, 'Potvrda operacije nije uspela.'), 'error')
+    });
+  }
+
+  cancelOperation(operation: any): void {
+    this.clinicService.cancelOperation(operation.id, {}).subscribe({
+      next: () => {
+        this.flash('Operacija je otkazana.', 'success');
+        this.loadWorkspace();
+      },
+      error: (error) => this.flash(this.extractMessage(error, 'Otkazivanje operacije nije uspelo.'), 'error')
     });
   }
 
@@ -234,26 +310,145 @@ export class WorkspaceComponent implements OnInit {
     this.patientDateFilter = '';
   }
 
-  private resolveTabIndex(tab: string | null): number {
-    if (this.isDoctor) {
-      return tab === 'patients' ? 1 : 0;
-    }
+  private loadWorkspace(): void {
+    this.loading = true;
 
     if (this.isPatient) {
-      return tab === 'examinations' ? 1 : 0;
+      this.loadPatientWorkspace();
+      return;
     }
 
-    switch (tab) {
-      case 'employees':
-        return 1;
-      case 'examinations':
-        return 2;
-      case 'organization':
-        return 3;
-      case 'patients':
-      default:
-        return 0;
+    this.clinicService.getPatients().subscribe({
+      next: (patients) => this.patients = patients,
+      error: () => this.patients = []
+    });
+
+    this.clinicService.getEmployees().subscribe({
+      next: (employees) => this.employees = employees,
+      error: () => this.employees = []
+    });
+
+    this.clinicService.getDepartments().subscribe({
+      next: (departments) => this.departments = departments,
+      error: () => this.departments = []
+    });
+
+    this.clinicService.getRooms().subscribe({
+      next: (rooms) => this.rooms = rooms,
+      error: () => this.rooms = []
+    });
+
+    this.clinicService.getExaminationTypes().subscribe({
+      next: (types) => this.examinationTypes = types,
+      error: () => this.examinationTypes = []
+    });
+
+    this.clinicService.getExaminations().subscribe({
+      next: (examinations) => {
+        this.examinations = examinations;
+        this.clinicService.getOperations().subscribe({
+          next: (operations) => {
+            this.operations = operations;
+            this.loading = false;
+          },
+          error: () => {
+            this.operations = [];
+            this.loading = false;
+          }
+        });
+      },
+      error: () => {
+        this.examinations = [];
+        this.operations = [];
+        this.loading = false;
+      }
+    });
+  }
+
+  private loadPatientWorkspace(): void {
+    this.clinicService.getMyMedicalRecord().subscribe({
+      next: (record) => this.patientRecord = record,
+      error: () => this.patientRecord = null
+    });
+
+    this.clinicService.getMyExaminations().subscribe({
+      next: (examinations) => {
+        this.patientExaminations = examinations;
+        this.clinicService.getOperations().subscribe({
+          next: (operations) => {
+            this.operations = operations;
+            this.loading = false;
+          },
+          error: () => {
+            this.operations = [];
+            this.loading = false;
+          }
+        });
+      },
+      error: () => {
+        this.patientExaminations = [];
+        this.operations = [];
+        this.loading = false;
+      }
+    });
+  }
+
+  private resolveSection(tab: string | null): WorkspaceSection {
+    const visibleKeys = this.visibleSections.map(section => section.key);
+    const requested = tab as WorkspaceSection | null;
+
+    if (requested && visibleKeys.includes(requested)) {
+      return requested;
     }
+
+    return this.visibleSections[0]?.key || 'patients';
+  }
+
+  private resolveForm(value: string | null): FormKind | null {
+    if (!value) {
+      return null;
+    }
+
+    const nextKind = value as FormKind;
+    return this.canOpenKind(nextKind) ? nextKind : null;
+  }
+
+  private canOpenKind(kind: FormKind): boolean {
+    if (kind === 'examination-type') {
+      return this.canManageAdmin || this.canManageExaminationTypes;
+    }
+
+    return this.canManageAdmin;
+  }
+
+  private sectionForForm(kind: FormKind): WorkspaceSection {
+    switch (kind) {
+      case 'patient':
+        return 'patients';
+      case 'employee':
+        return 'employees';
+      case 'examination':
+        return 'examinations';
+      case 'operation':
+        return 'operations';
+      case 'department':
+      case 'room':
+      case 'examination-type':
+        return 'organization';
+      default:
+        return 'patients';
+    }
+  }
+
+  private syncQueryParams(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        tab: this.activeSection,
+        form: this.openFormKind || null
+      },
+      queryParamsHandling: 'merge'
+    });
   }
 
   private flash(message: string, type: 'success' | 'error'): void {

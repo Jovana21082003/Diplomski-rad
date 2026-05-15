@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.springsecurityexample.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -32,7 +33,7 @@ public class ExaminationManagementController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Zakazivanje pregleda")
-    public ResponseEntity<ExaminationResponse> schedule(@RequestBody CreateExaminationRequest request) {
+    public ResponseEntity<ExaminationResponse> schedule(@Valid @RequestBody CreateExaminationRequest request) {
         return new ResponseEntity<>(examinationManagementService.schedule(request), HttpStatus.CREATED);
     }
 
@@ -41,7 +42,7 @@ public class ExaminationManagementController {
     @Operation(summary = "Otkazivanje pregleda")
     public ResponseEntity<ExaminationResponse> cancel(
             @PathVariable Long examinationId,
-            @RequestBody(required = false) CancelExaminationRequest request) {
+            @Valid @RequestBody(required = false) CancelExaminationRequest request) {
         return ResponseEntity.ok(examinationManagementService.cancel(examinationId, request));
     }
 
@@ -50,7 +51,7 @@ public class ExaminationManagementController {
     @Operation(summary = "Zavrsavanje pregleda")
     public ResponseEntity<ExaminationResponse> complete(
             @PathVariable Long examinationId,
-            @RequestBody(required = false) CompleteExaminationRequest request) {
+            @Valid @RequestBody(required = false) CompleteExaminationRequest request) {
         return ResponseEntity.ok(examinationManagementService.complete(examinationId, request));
     }
 
@@ -59,7 +60,7 @@ public class ExaminationManagementController {
     @Operation(summary = "Dodavanje izvestaja nakon zavrsenog pregleda")
     public ResponseEntity<PatientResponse> addReport(
             @PathVariable Long examinationId,
-            @RequestBody CreateExaminationReportRequest request) {
+            @Valid @RequestBody CreateExaminationReportRequest request) {
         return ResponseEntity.ok(examinationManagementService.addReport(examinationId, request));
     }
 

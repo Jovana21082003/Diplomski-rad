@@ -46,7 +46,40 @@ class ExaminationSchedulingIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldSchedulePreoperativeExaminationAndCalculatePlannedEndAt() throws Exception {
         Long patientId = createPatient("Preop", "Pacijent");
+        Long hallId = findHallId();
+        LocalDateTime operationStart = LocalDateTime.of(2030, 1, 14, 9, 0);
         LocalDateTime start = LocalDateTime.of(2030, 1, 10, 12, 0);
+
+        String operationResponse = mockMvc.perform(post("/api/operations")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", bearer(adminToken))
+                        .content("""
+                                {
+                                  "scheduledById": %d,
+                                  "patientId": %d,
+                                  "roomId": %d,
+                                  "scheduledAt": "%s",
+                                  "durationMinutes": 120,
+                                  "advanceAmount": 18000,
+                                  "doctorIds": [%d, %d],
+                                  "nurseIds": [%d, %d]
+                                }
+                                """.formatted(
+                                adminWorkerId,
+                                patientId,
+                                hallId,
+                                format(operationStart),
+                                doctorWorkerId,
+                                anesthesiologistWorkerId,
+                                anesthesiaNurseWorkerId,
+                                instrumentNurseWorkerId
+                        )))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long operationId = objectMapper.readTree(operationResponse).get("id").asLong();
 
         mockMvc.perform(post("/api/examinations")
                         .contentType(APPLICATION_JSON)
@@ -59,14 +92,23 @@ class ExaminationSchedulingIntegrationTest extends BaseIntegrationTest {
                                   "nurseId": %d,
                                   "examinationKind": "PREOPERATIVE",
                                   "durationMinutes": 45,
+                                  "operationId": %d,
                                   "operationMessage": "Pacijent pripremljen za operaciju.",
                                   "asaClassification": "ASA_II",
                                   "roomId": 1,
                                   "scheduledAt": "%s"
                                 }
-                                """.formatted(adminWorkerId, patientId, doctorWorkerId, nurseWorkerId, format(start))))
+                                """.formatted(
+                                adminWorkerId,
+                                patientId,
+                                anesthesiologistWorkerId,
+                                anesthesiaNurseWorkerId,
+                                operationId,
+                                format(start)
+                        )))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.examinationKind").value("PREOPERATIVE"))
+                .andExpect(jsonPath("$.operationId").value(operationId))
                 .andExpect(jsonPath("$.operationMessage").value("Pacijent pripremljen za operaciju."))
                 .andExpect(jsonPath("$.asaClassification").value("ASA_II"))
                 .andExpect(jsonPath("$.plannedEndAt[0]").value(start.plusMinutes(45).getYear()))

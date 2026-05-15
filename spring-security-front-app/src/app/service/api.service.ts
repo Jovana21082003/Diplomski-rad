@@ -42,12 +42,20 @@ export class ApiService {
     return this.request(path, body, RequestMethod.Post, customHeaders);
   }
 
+  postBody(path: string, body: any, customHeaders?: HttpHeaders): Observable<any> {
+    return this.requestBody(path, body, RequestMethod.Post, customHeaders);
+  }
+
   put(path: string, body: any): Observable<any> {
     return this.request(path, body, RequestMethod.Put);
   }
 
   patch(path: string, body: any): Observable<any> {
     return this.request(path, body, RequestMethod.Patch);
+  }
+
+  patchBody(path: string, body: any): Observable<any> {
+    return this.requestBody(path, body, RequestMethod.Patch);
   }
 
   delete(path: string, body?: any): Observable<any> {
@@ -60,8 +68,19 @@ export class ApiService {
     });
 
     return this.http.request(req)
-      .pipe(filter(response => response instanceof HttpResponse))
+      .pipe(filter((response): response is HttpResponse<any> => response instanceof HttpResponse))
      // .pipe(map((response: HttpResponse<any>) => response.body))
+      .pipe(catchError(error => this.checkError(error)));
+  }
+
+  private requestBody(path: string, body: any, method = RequestMethod.Post, custemHeaders?: HttpHeaders): Observable<any> {
+    const req = new HttpRequest(method, path, body, {
+      headers: custemHeaders || this.headers,
+    });
+
+    return this.http.request(req)
+      .pipe(filter((response): response is HttpResponse<any> => response instanceof HttpResponse))
+      .pipe(map((response: HttpResponse<any>) => response.body))
       .pipe(catchError(error => this.checkError(error)));
   }
 

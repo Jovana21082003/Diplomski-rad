@@ -152,6 +152,7 @@ public class PatientManagementServiceImpl implements PatientManagementService {
         response.setId(report.getId());
         response.setFindingText(report.getFindingText());
         response.setCreatedAt(report.getCreatedAt());
+        response.setApprovedForOperation(report.getApprovedForOperation());
         if (report.getDoctor() != null) {
             response.setDoctorId(report.getDoctor().getId());
             response.setDoctorName(report.getDoctor().getFirstName() + " " + report.getDoctor().getLastName());

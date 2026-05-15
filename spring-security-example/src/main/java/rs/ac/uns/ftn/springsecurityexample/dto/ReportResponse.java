@@ -9,6 +9,7 @@ public class ReportResponse {
     private LocalDateTime createdAt;
     private Long doctorId;
     private String doctorName;
+    private Boolean approvedForOperation;
 
     public Long getId() {
         return id;
@@ -48,5 +49,13 @@ public class ReportResponse {
 
     public void setDoctorName(String doctorName) {
         this.doctorName = doctorName;
+    }
+
+    public Boolean getApprovedForOperation() {
+        return approvedForOperation;
+    }
+
+    public void setApprovedForOperation(Boolean approvedForOperation) {
+        this.approvedForOperation = approvedForOperation;
     }
 }
