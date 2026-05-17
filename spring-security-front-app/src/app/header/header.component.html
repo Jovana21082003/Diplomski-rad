@@ -1,7 +1,10 @@
 <header class="app-header" *ngIf="hasSignedIn()">
   <nav class="header-actions">
     <button class="user-chip" [matMenuTriggerFor]="userMenu" type="button">
-      <span>{{ userName() }}</span>
+      <span class="user-chip-status"></span>
+      <span class="user-chip-text">
+        <strong>{{ userName() }}</strong>
+      </span>
     </button>
     <mat-menu #userMenu="matMenu">
       <div class="menu-roles">

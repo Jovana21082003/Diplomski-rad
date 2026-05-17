@@ -1,0 +1,268 @@
+<section class="detail-shell" *ngIf="!loading">
+  <div class="detail-header">
+    <div>
+      <h1>Operacija</h1>
+      <p>Pregledaj termin operacije, pripadajući karton i evidentiraj operativni izveštaj uz pomoć literature i kalkulatora.</p>
+    </div>
+    <div class="header-actions">
+      <button *ngIf="canViewPatientChart" class="ghost-button" type="button" (click)="openPatientChart()">Otvori karton</button>
+      <button class="ghost-button" type="button" (click)="backToWorkspace()">Nazad na operacije</button>
+    </div>
+  </div>
+
+  <div class="status-banner" *ngIf="notice" [class.error]="noticeType === 'error'">
+    {{ notice }}
+  </div>
+
+  <div class="detail-grid" *ngIf="operation">
+    <section class="detail-card">
+      <h2>Detalji operacije</h2>
+      <dl class="info-list">
+        <div>
+          <dt>Pacijent</dt>
+          <dd>{{ operation.patientName }}</dd>
+        </div>
+        <div>
+          <dt>Termin</dt>
+          <dd>{{ formatDateTime(operation.scheduledAt) }}</dd>
+        </div>
+        <div>
+          <dt>Planiran završetak</dt>
+          <dd>{{ formatDateTime(operation.plannedEndAt) }}</dd>
+        </div>
+        <div>
+          <dt>Sala</dt>
+          <dd>{{ operation.roomLabel }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{{ operation.status }}</dd>
+        </div>
+        <div>
+          <dt>Avans</dt>
+          <dd>{{ operation.advancePaid ? 'Plaćen' : 'Nije plaćen' }}</dd>
+        </div>
+        <div>
+          <dt>Tim lekara</dt>
+          <dd>{{ operation.doctorNames?.join(', ') || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Tim sestara</dt>
+          <dd>{{ operation.nurseNames?.join(', ') || '—' }}</dd>
+        </div>
+        <div *ngIf="operation.preoperativeApproved != null">
+          <dt>Preop mišljenje</dt>
+          <dd>{{ operation.preoperativeApproved ? 'Odobreno' : 'Nije odobreno' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="detail-card chart-preview-card" *ngIf="patient">
+      <h2>Elektronski karton</h2>
+      <div class="chart-preview-grid">
+        <article class="mini-stat">
+          <span>JMBG</span>
+          <strong>{{ patient.jmbg }}</strong>
+        </article>
+        <article class="mini-stat">
+          <span>Karton</span>
+          <strong>#{{ patient.medicalRecordId }}</strong>
+        </article>
+        <article class="mini-stat">
+          <span>Izveštaji</span>
+          <strong>{{ patient.reports?.length || 0 }}</strong>
+        </article>
+      </div>
+
+      <div class="reports-block">
+        <div class="reports-head">
+          <h3>Prethodni izveštaji</h3>
+          <button class="ghost-button small-button" type="button" (click)="openPatientChart()">Prikaži ceo karton</button>
+        </div>
+        <div *ngIf="previewReports.length; else noReports" class="report-list">
+          <article class="report-card" *ngFor="let report of previewReports">
+            <div class="report-meta">
+              <strong>{{ report.doctorName }}</strong>
+              <span>{{ formatDateTime(report.createdAt) }}</span>
+            </div>
+            <p>{{ report.findingText }}</p>
+          </article>
+        </div>
+        <ng-template #noReports>
+          <p class="empty-copy">Pacijent trenutno nema prethodnih izveštaja u kartonu.</p>
+        </ng-template>
+      </div>
+    </section>
+  </div>
+
+  <section class="detail-card completion-card" *ngIf="operation?.reportId">
+    <h2>Operativni izveštaj</h2>
+    <p>Izveštaj je već evidentiran za ovu operaciju.</p>
+    <article class="report-card">
+      <div class="report-meta">
+        <strong>{{ operation.reportDoctorName || 'Lekar' }}</strong>
+        <span>{{ formatDateTime(operation.reportCreatedAt) }}</span>
+      </div>
+      <p>{{ operation.reportFindingText }}</p>
+    </article>
+  </section>
+
+  <section class="detail-card completion-card" *ngIf="canCreateReport">
+    <h2>Dodaj operativni izveštaj</h2>
+    <p>Izveštaj se čuva u kartonu pacijenta i vezuje za ovu potvrđenu operaciju.</p>
+
+    <div class="calculator-shell">
+      <div class="calculator-toggle">
+        <div>
+          <h3>Pedijatrijski ORL kalkulator</h3>
+          <p>Otvorite demo kalkulator doziranja kada želite pomoć pri formulisanju terapije u operativnom izveštaju.</p>
+        </div>
+        <button class="ghost-button small-button" type="button" (click)="toggleDosageCalculator()">
+          {{ showDosageCalculator ? 'Zatvori kalkulator' : 'Otvori kalkulator' }}
+        </button>
+      </div>
+
+      <div class="dosage-calculator-card" *ngIf="showDosageCalculator">
+        <div class="dosage-grid">
+          <label>
+            <span>Preparat</span>
+            <select [(ngModel)]="selectedDosageProduct" [ngModelOptions]="{ standalone: true }">
+              <option [ngValue]="null">Odaberi preparat</option>
+              <option *ngFor="let product of dosageProducts" [ngValue]="product">
+                {{ product.displayName }}
+              </option>
+            </select>
+          </label>
+          <label>
+            <span>Uzrast - godine</span>
+            <input type="number" min="0" [(ngModel)]="dosageAgeYears" [ngModelOptions]="{ standalone: true }" />
+          </label>
+          <label>
+            <span>Uzrast - dodatni meseci</span>
+            <input type="number" min="0" max="11" [(ngModel)]="dosageAdditionalMonths" [ngModelOptions]="{ standalone: true }" />
+          </label>
+          <label>
+            <span>Težina (kg)</span>
+            <input type="number" min="0" step="0.1" [(ngModel)]="dosageWeightKg" [ngModelOptions]="{ standalone: true }" />
+          </label>
+        </div>
+
+        <div class="dosage-actions">
+          <button class="ghost-button small-button" type="button" (click)="calculateDosage()" [disabled]="dosageLoading">
+            {{ dosageLoading ? 'Obračun...' : 'Izračunaj dozu' }}
+          </button>
+        </div>
+
+        <div class="literature-message" *ngIf="dosageMessage" [class.error]="dosageMessageType === 'error'">
+          {{ dosageMessage }}
+        </div>
+
+        <div class="dosage-result-card" *ngIf="dosageResult">
+          <div class="dosage-result-head">
+            <div>
+              <strong>{{ dosageResult.displayName }}</strong>
+              <span>{{ dosageResult.strengthDescription }}</span>
+            </div>
+            <button class="ghost-button small-button" type="button" (click)="insertDosageIntoReport()">
+              Ubaci u izveštaj
+            </button>
+          </div>
+
+          <div class="dosage-stat-grid">
+            <article class="mini-stat">
+              <span>Pacijent</span>
+              <strong>{{ formatAge(dosageResult.patientAgeMonths) }}, {{ dosageResult.patientWeightKg }} kg</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Doza po primeni</span>
+              <strong>{{ dosageResult.dosePerAdministrationMg != null ? (dosageResult.dosePerAdministrationMg + ' mg') : 'N/A' }}</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Praktična količina</span>
+              <strong>{{ dosageResult.practicalAmountPerAdministration }} {{ dosageResult.practicalUnit }}</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Učestalost</span>
+              <strong>{{ dosageResult.frequencyPerDay }} puta dnevno</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Ukupno dnevno</span>
+              <strong>{{ dosageResult.totalDailyPracticalAmount != null ? (dosageResult.totalDailyPracticalAmount + ' ' + dosageResult.practicalUnit) : 'N/A' }}</strong>
+            </article>
+            <article class="mini-stat">
+              <span>Trajanje</span>
+              <strong>{{ formatDuration(dosageResult.durationMinDays, dosageResult.durationMaxDays) || 'N/A' }}</strong>
+            </article>
+          </div>
+
+          <p class="dosage-copy" *ngIf="dosageResult.administrationInstruction">{{ dosageResult.administrationInstruction }}</p>
+          <div class="dosage-warning-list" *ngIf="dosageResult.warnings?.length">
+            <p *ngFor="let warning of dosageResult.warnings">{{ warning }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="semantic-search-card">
+      <div class="semantic-head">
+        <div>
+          <h3>Semantička pretraga literature</h3>
+          <p>Pretraži ORL radove po pitanju, dijagnozi ili terapijskoj nedoumici. Noviji radovi imaju blagi prioritet.</p>
+        </div>
+        <button class="ghost-button small-button" type="button" (click)="searchLiterature()" [disabled]="searchingLiterature">
+          {{ searchingLiterature ? 'Pretraga...' : 'Pretraži radove' }}
+        </button>
+      </div>
+
+      <label class="full-span">
+        <span>Pitanje za literaturu</span>
+        <textarea
+          rows="4"
+          [(ngModel)]="semanticQuery"
+          [ngModelOptions]="{ standalone: true }"
+          placeholder="Na primer: Koje su preporuke za postoperativnu negu nakon funkcionalne endoskopske hirurgije sinusa?"></textarea>
+      </label>
+
+      <div class="literature-message" *ngIf="literatureMessage" [class.error]="literatureMessageType === 'error'">
+        {{ literatureMessage }}
+      </div>
+
+      <div class="literature-results" *ngIf="literatureResults.length">
+        <article class="literature-result-card" *ngFor="let result of literatureResults">
+          <div class="literature-result-meta">
+            <div>
+              <strong>{{ result.title }}</strong>
+              <span>{{ result.fileName }}</span>
+            </div>
+            <div class="literature-badges">
+              <span *ngIf="result.publicationYear">{{ result.publicationYear }}</span>
+              <span>Skor {{ result.rankingScore }}</span>
+            </div>
+          </div>
+          <p>{{ result.excerpt }}</p>
+          <div class="literature-actions">
+            <button class="ghost-button small-button" type="button" (click)="insertExcerptIntoReport(result.excerpt)">
+              Ubaci u izveštaj
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <form [formGroup]="reportForm" class="form-grid" (ngSubmit)="submitReport()">
+      <label>
+        <span>Vreme izvođenja operacije</span>
+        <input type="datetime-local" formControlName="performedAt" />
+      </label>
+      <label class="full-span">
+        <span>Operativni izveštaj</span>
+        <textarea rows="8" formControlName="findingText" placeholder="Unesi tok operacije, nalaz i preporuku."></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="primary-button" type="submit" [disabled]="saving">
+          {{ saving ? 'Čuvanje...' : 'Sačuvaj operativni izveštaj' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</section>

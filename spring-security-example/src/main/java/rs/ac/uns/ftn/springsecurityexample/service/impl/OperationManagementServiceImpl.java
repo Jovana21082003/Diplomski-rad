@@ -5,9 +5,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import rs.ac.uns.ftn.springsecurityexample.dto.CancelOperationRequest;
+import rs.ac.uns.ftn.springsecurityexample.dto.CreateOperationReportRequest;
 import rs.ac.uns.ftn.springsecurityexample.dto.CreateOperationRequest;
 import rs.ac.uns.ftn.springsecurityexample.dto.OperationAdvancePaymentRequest;
 import rs.ac.uns.ftn.springsecurityexample.dto.OperationResponse;
+import rs.ac.uns.ftn.springsecurityexample.dto.PatientResponse;
+import rs.ac.uns.ftn.springsecurityexample.dto.ReportResponse;
 import rs.ac.uns.ftn.springsecurityexample.model.AdministrativeWorker;
 import rs.ac.uns.ftn.springsecurityexample.model.Doctor;
 import rs.ac.uns.ftn.springsecurityexample.model.Examination;
@@ -177,8 +180,69 @@ public class OperationManagementServiceImpl implements OperationManagementServic
     }
 
     @Override
-    public OperationResponse findById(Long operationId) {
-        return mapToResponse(findOperationEntity(operationId));
+    public OperationResponse findById(Long operationId, String username) {
+        User user = userRepository.findByUsername(username);
+        if (user == null) {
+            throw new ResponseStatusException(NOT_FOUND, "Korisnik nije pronađen.");
+        }
+
+        Operation operation = findOperationEntity(operationId);
+        if (!canAccessOperationDetails(user, operation)) {
+            throw new ResponseStatusException(NOT_FOUND, "Operacija nije pronađena.");
+        }
+
+        return mapToResponse(operation);
+    }
+
+    @Override
+    @Transactional
+    public PatientResponse addReport(Long operationId, CreateOperationReportRequest request, String username) {
+        Operation operation = findOperationEntity(operationId);
+        if (operation.getStatus() != OperationStatus.CONFIRMED) {
+            throw new ResponseStatusException(BAD_REQUEST, "Operativni izveštaj može se dodati samo za potvrđenu operaciju.");
+        }
+        if (reportRepository.existsByOperationId(operationId)) {
+            throw new ResponseStatusException(BAD_REQUEST, "Izveštaj za ovu operaciju već postoji.");
+        }
+        if (request == null || request.getDoctorId() == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Lekar koji unosi operativni izveštaj je obavezan.");
+        }
+        if (request.getFindingText() == null || request.getFindingText().isBlank()) {
+            throw new ResponseStatusException(BAD_REQUEST, "Tekst operativnog izveštaja je obavezan.");
+        }
+
+        User user = userRepository.findByUsername(username);
+        if (user == null) {
+            throw new ResponseStatusException(NOT_FOUND, "Korisnik nije pronađen.");
+        }
+        if (!(user.getWorker() instanceof Doctor currentDoctor)) {
+            throw new ResponseStatusException(BAD_REQUEST, "Operativni izveštaj može dodati samo lekar.");
+        }
+
+        Doctor doctor = doctorRepository.findById(request.getDoctorId())
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Lekar nije pronađen."));
+        if (!doctor.getId().equals(currentDoctor.getId())) {
+            throw new ResponseStatusException(BAD_REQUEST, "Možeš dodati samo izveštaj potpisan sopstvenim nalogom.");
+        }
+        boolean assignedDoctor = operation.getDoctors().stream()
+                .anyMatch(operationDoctor -> operationDoctor.getId().equals(doctor.getId()));
+        if (!assignedDoctor) {
+            throw new ResponseStatusException(BAD_REQUEST, "Operativni izveštaj može dodati samo lekar iz operativnog tima.");
+        }
+
+        LocalDateTime performedAt = request.getPerformedAt() != null ? request.getPerformedAt() : LocalDateTime.now();
+
+        Report report = new Report();
+        report.setDoctor(doctor);
+        report.setFindingText(request.getFindingText());
+        report.setCreatedAt(performedAt);
+        report.setMedicalRecord(operation.getPatient().getMedicalRecord());
+        report.setOperation(operation);
+
+        operation.getPatient().getMedicalRecord().getReports().add(report);
+        reportRepository.save(report);
+
+        return mapToPatientResponse(operation.getPatient());
     }
 
     private Operation findOperationEntity(Long operationId) {
@@ -331,6 +395,12 @@ public class OperationManagementServiceImpl implements OperationManagementServic
         }
 
         response.setReadyForConfirmation(operation.isAdvancePaid() && preoperativeApproved);
+        reportRepository.findByOperationId(operation.getId()).ifPresent(operationReport -> {
+            response.setReportId(operationReport.getId());
+            response.setReportCreatedAt(operationReport.getCreatedAt());
+            response.setReportDoctorName(operationReport.getDoctor() != null ? fullName(operationReport.getDoctor()) : null);
+            response.setReportFindingText(operationReport.getFindingText());
+        });
         return response;
     }
 
@@ -370,6 +440,51 @@ public class OperationManagementServiceImpl implements OperationManagementServic
         }
 
         return false;
+    }
+
+    private boolean canAccessOperationDetails(User user, Operation operation) {
+        if (canAccessOperation(user, operation)) {
+            return true;
+        }
+
+        if (user.getWorker() instanceof Doctor doctor) {
+            return operation.getDoctors().stream().anyMatch(operationDoctor -> operationDoctor.getId().equals(doctor.getId()));
+        }
+
+        return false;
+    }
+
+    private PatientResponse mapToPatientResponse(Patient patient) {
+        PatientResponse response = new PatientResponse();
+        response.setId(patient.getId());
+        response.setJmbg(patient.getJmbg());
+        response.setFirstName(patient.getFirstName());
+        response.setLastName(patient.getLastName());
+        response.setEmail(patient.getEmail());
+        response.setPhone(patient.getPhone());
+        response.setGender(patient.getGender());
+        if (patient.getMedicalRecord() != null) {
+            response.setMedicalRecordId(patient.getMedicalRecord().getId());
+            response.setMedicalRecordCreatedAt(patient.getMedicalRecord().getCreatedAt());
+            response.setReports(patient.getMedicalRecord().getReports().stream()
+                    .sorted(Comparator.comparing(Report::getCreatedAt).reversed())
+                    .map(this::mapReport)
+                    .toList());
+        }
+        return response;
+    }
+
+    private ReportResponse mapReport(Report report) {
+        ReportResponse response = new ReportResponse();
+        response.setId(report.getId());
+        response.setFindingText(report.getFindingText());
+        response.setCreatedAt(report.getCreatedAt());
+        response.setApprovedForOperation(report.getApprovedForOperation());
+        if (report.getDoctor() != null) {
+            response.setDoctorId(report.getDoctor().getId());
+            response.setDoctorName(report.getDoctor().getFirstName() + " " + report.getDoctor().getLastName());
+        }
+        return response;
     }
 
     private boolean intervalsOverlap(LocalDateTime startA, LocalDateTime endA, LocalDateTime startB, LocalDateTime endB) {

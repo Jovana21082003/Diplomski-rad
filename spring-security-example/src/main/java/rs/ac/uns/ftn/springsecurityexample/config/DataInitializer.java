@@ -18,6 +18,8 @@ import rs.ac.uns.ftn.springsecurityexample.model.MedicalRecord;
 import rs.ac.uns.ftn.springsecurityexample.model.MedicalStaffType;
 import rs.ac.uns.ftn.springsecurityexample.model.MedicalTechnician;
 import rs.ac.uns.ftn.springsecurityexample.model.NonMedicalStaffType;
+import rs.ac.uns.ftn.springsecurityexample.model.Operation;
+import rs.ac.uns.ftn.springsecurityexample.model.OperationStatus;
 import rs.ac.uns.ftn.springsecurityexample.model.Patient;
 import rs.ac.uns.ftn.springsecurityexample.model.PreoperativeExamination;
 import rs.ac.uns.ftn.springsecurityexample.model.Report;
@@ -30,6 +32,7 @@ import rs.ac.uns.ftn.springsecurityexample.model.User;
 import rs.ac.uns.ftn.springsecurityexample.repository.DepartmentRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationTypeRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.OperationRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.PatientRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ReportRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.RoleRepository;
@@ -57,6 +60,7 @@ public class DataInitializer {
             PatientRepository patientRepository,
             ExaminationTypeRepository examinationTypeRepository,
             ExaminationRepository examinationRepository,
+            OperationRepository operationRepository,
             ReportRepository reportRepository,
             SalaryRepository salaryRepository,
             PasswordEncoder passwordEncoder
@@ -306,6 +310,24 @@ public class DataInitializer {
             completedPreoperativeReport.setExamination(completedExamination);
             reportRepository.save(completedPreoperativeReport);
             patientForReport.getMedicalRecord().getReports().add(completedPreoperativeReport);
+
+            Operation scheduledOperation = new Operation();
+            scheduledOperation.setPatient(patientForReport);
+            scheduledOperation.setScheduledBy(administrativeWorker);
+            scheduledOperation.setRoom(hall);
+            scheduledOperation.setPreoperativeExamination(completedExamination);
+            scheduledOperation.setDoctors(List.of(doctor, anesthesiologist));
+            scheduledOperation.setNurses(List.of(anesthesiaNurse, instrumentNurse));
+            scheduledOperation.setScheduledAt(LocalDateTime.of(2026, 5, 22, 8, 30));
+            scheduledOperation.setPlannedEndAt(LocalDateTime.of(2026, 5, 22, 10, 30));
+            scheduledOperation.setDurationMinutes(120);
+            scheduledOperation.setAdvanceAmount(new BigDecimal("45000.00"));
+            scheduledOperation.setAdvancePaid(true);
+            scheduledOperation.setAdvancePaidAt(LocalDateTime.of(2026, 5, 15, 11, 0));
+            scheduledOperation.setStatus(OperationStatus.CONFIRMED);
+            scheduledOperation = operationRepository.save(scheduledOperation);
+            completedExamination.setOperation(scheduledOperation);
+            examinationRepository.save(completedExamination);
 
             Salary doctorSalary = new Salary();
             doctorSalary.setWorker(doctor);

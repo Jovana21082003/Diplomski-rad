@@ -12,9 +12,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.springsecurityexample.dto.CancelOperationRequest;
+import rs.ac.uns.ftn.springsecurityexample.dto.CreateOperationReportRequest;
 import rs.ac.uns.ftn.springsecurityexample.dto.CreateOperationRequest;
 import rs.ac.uns.ftn.springsecurityexample.dto.OperationAdvancePaymentRequest;
 import rs.ac.uns.ftn.springsecurityexample.dto.OperationResponse;
+import rs.ac.uns.ftn.springsecurityexample.dto.PatientResponse;
 import rs.ac.uns.ftn.springsecurityexample.service.OperationManagementService;
 
 import java.util.List;
@@ -69,9 +71,19 @@ public class OperationManagementController {
     }
 
     @GetMapping("/{operationId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Operacija po ID-u")
-    public ResponseEntity<OperationResponse> findById(@PathVariable Long operationId) {
-        return ResponseEntity.ok(operationManagementService.findById(operationId));
+    public ResponseEntity<OperationResponse> findById(@PathVariable Long operationId, Authentication authentication) {
+        return ResponseEntity.ok(operationManagementService.findById(operationId, authentication.getName()));
+    }
+
+    @PostMapping("/{operationId}/report")
+    @PreAuthorize("hasAuthority('ROLE_DOCTOR')")
+    @Operation(summary = "Dodavanje operativnog izvestaja")
+    public ResponseEntity<PatientResponse> addReport(
+            @PathVariable Long operationId,
+            @Valid @RequestBody CreateOperationReportRequest request,
+            Authentication authentication) {
+        return ResponseEntity.ok(operationManagementService.addReport(operationId, request, authentication.getName()));
     }
 }

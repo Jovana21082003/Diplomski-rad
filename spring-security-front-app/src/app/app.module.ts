@@ -14,6 +14,7 @@ import { WorkspaceComponent } from './workspace/workspace.component';
 import { WorkspaceFormComponent } from './workspace-form/workspace-form.component';
 import { DoctorExaminationDetailComponent } from './doctor-examination-detail/doctor-examination-detail.component';
 import { DoctorPatientChartComponent } from './doctor-patient-chart/doctor-patient-chart.component';
+import { DoctorOperationDetailComponent } from './doctor-operation-detail/doctor-operation-detail.component';
 
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 
@@ -39,6 +40,7 @@ import { AngularMaterialModule } from './angular-material/angular-material.modul
     WorkspaceFormComponent,
     DoctorExaminationDetailComponent,
     DoctorPatientChartComponent,
+    DoctorOperationDetailComponent,
    
   ],
   imports: [

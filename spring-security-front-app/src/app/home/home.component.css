@@ -1,75 +1,89 @@
 .landing-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.4fr 0.9fr;
-  gap: 2rem;
-  padding: 2rem;
+  grid-template-columns: minmax(0, 1.45fr) minmax(360px, 0.86fr);
+  gap: 1.5rem;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  padding: 1.6rem 2rem 2.2rem;
 }
 
 .landing-copy,
 .login-card {
-  border-radius: 32px;
+  border-radius: 36px;
   border: 1px solid var(--surface-stroke);
   background: var(--surface-elevated);
   box-shadow: var(--shadow-card);
 }
 
 .landing-copy {
-  padding: 2.6rem;
+  padding: 3rem;
   position: relative;
   overflow: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 249, 251, 0.96));
 }
 
 .landing-copy::after {
   content: '';
   position: absolute;
-  inset: auto -40px -80px auto;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(24, 97, 91, 0.16), transparent 68%);
+  inset: auto -70px -80px auto;
+  width: 320px;
+  height: 320px;
+  border-radius: 42px;
+  transform: rotate(16deg);
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(201, 134, 74, 0.08));
 }
 
 .eyebrow {
   margin: 0 0 0.75rem;
-  font-size: 0.82rem;
-  letter-spacing: 0.2em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.76rem;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.08);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
+  font-weight: 700;
 }
 
 .landing-copy h1 {
   margin: 0;
-  max-width: 12ch;
-  font-size: clamp(2.7rem, 5vw, 4.8rem);
-  line-height: 1;
+  max-width: 11ch;
+  font-size: clamp(3rem, 5vw, 5.1rem);
+  line-height: 0.95;
 }
 
 .lead {
-  max-width: 42rem;
+  max-width: 48rem;
   margin: 1.3rem 0 0;
   color: var(--color-muted);
-  font-size: 1.06rem;
-  line-height: 1.7;
+  font-size: 1.05rem;
+  line-height: 1.8;
 }
 
 .hero-visual {
-  margin-top: 2rem;
+  margin-top: 2.3rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.8fr);
   gap: 1rem;
   align-items: stretch;
 }
 
 .hero-diagram,
 .hero-note {
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.66);
-  border: 1px solid rgba(27, 53, 77, 0.08);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(18, 38, 58, 0.08);
+  box-shadow: var(--shadow-soft);
 }
 
 .hero-diagram {
-  padding: 1rem;
+  padding: 1.1rem;
 }
 
 .hero-diagram svg {
@@ -82,11 +96,13 @@
   display: grid;
   align-content: center;
   gap: 0.7rem;
-  padding: 1.4rem;
+  padding: 1.5rem;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.82), rgba(240,247,246,0.92));
 }
 
 .hero-note strong {
-  font-size: 1.1rem;
+  font-size: 1.14rem;
 }
 
 .hero-note span {
@@ -104,10 +120,11 @@
 .feature-grid article {
   display: grid;
   gap: 0.45rem;
-  padding: 1.2rem;
+  padding: 1.25rem;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(27, 53, 77, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(18, 38, 58, 0.08);
+  box-shadow: var(--shadow-soft);
 }
 
 .feature-grid span {
@@ -117,45 +134,47 @@
 
 .login-panel {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .login-stack {
   width: 100%;
   display: grid;
   gap: 1rem;
-  align-self: flex-start;
+  align-self: stretch;
 }
 
 .login-card,
 .login-visual-card {
   width: 100%;
-  padding: 2.1rem;
+  padding: 2rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  border-radius: 32px;
+  border-radius: 34px;
   border: 1px solid var(--surface-stroke);
-  background: var(--surface-elevated);
+  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(247,250,252,0.96));
   box-shadow: var(--shadow-card);
 }
 
 .panel-kicker {
   margin: 0;
-  font-size: 0.82rem;
-  letter-spacing: 0.18em;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-muted);
+  font-weight: 700;
 }
 
 .login-card h2 {
   margin: 0.35rem 0 0;
-  font-size: 2rem;
+  font-size: 2.15rem;
 }
 
 .panel-copy {
-  margin: 0.4rem 0 1.4rem;
+  margin: 0.5rem 0 1.5rem;
   color: var(--color-muted);
+  line-height: 1.6;
 }
 
 .login-form {
@@ -176,9 +195,9 @@
 .login-form input {
   width: 100%;
   border-radius: 18px;
-  border: 1px solid var(--surface-stroke);
-  padding: 0.95rem 1rem;
-  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(18, 38, 58, 0.12);
+  padding: 0.98rem 1rem;
+  background: rgba(255, 255, 255, 0.94);
   font: inherit;
 }
 
@@ -191,12 +210,12 @@
   border: 0;
   border-radius: 18px;
   padding: 1rem 1.1rem;
-  background: linear-gradient(135deg, #18615b, #0f4e49);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
   color: white;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 18px 32px rgba(15, 78, 73, 0.24);
+  box-shadow: 0 18px 32px rgba(11, 93, 87, 0.22);
 }
 
 .primary-button[disabled] {
@@ -211,15 +230,15 @@
 }
 
 .notification.error {
-  background: rgba(158, 64, 41, 0.12);
-  color: #8a2d18;
+  background: rgba(164, 73, 47, 0.12);
+  color: #8d311d;
 }
 
 .login-visual-card {
   gap: 1rem;
   background:
-    radial-gradient(circle at top right, rgba(24, 97, 91, 0.10), transparent 30%),
-    linear-gradient(180deg, rgba(255,255,255,0.94), rgba(247,250,249,0.96));
+    radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 30%),
+    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(243,248,250,0.96));
 }
 
 .login-visual-copy {
@@ -247,6 +266,10 @@
   .feature-grid,
   .hero-visual {
     grid-template-columns: 1fr;
+  }
+
+  .landing-shell {
+    padding-top: 1.1rem;
   }
 }
 

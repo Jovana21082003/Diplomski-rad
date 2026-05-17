@@ -22,6 +22,10 @@ public class OperationResponse {
     private String preoperativeDoctorName;
     private Boolean preoperativeApproved;
     private String preoperativeOpinion;
+    private Long reportId;
+    private LocalDateTime reportCreatedAt;
+    private String reportDoctorName;
+    private String reportFindingText;
     private LocalDateTime scheduledAt;
     private LocalDateTime plannedEndAt;
     private Integer durationMinutes;
@@ -138,6 +142,38 @@ public class OperationResponse {
 
     public void setPreoperativeOpinion(String preoperativeOpinion) {
         this.preoperativeOpinion = preoperativeOpinion;
+    }
+
+    public Long getReportId() {
+        return reportId;
+    }
+
+    public void setReportId(Long reportId) {
+        this.reportId = reportId;
+    }
+
+    public LocalDateTime getReportCreatedAt() {
+        return reportCreatedAt;
+    }
+
+    public void setReportCreatedAt(LocalDateTime reportCreatedAt) {
+        this.reportCreatedAt = reportCreatedAt;
+    }
+
+    public String getReportDoctorName() {
+        return reportDoctorName;
+    }
+
+    public void setReportDoctorName(String reportDoctorName) {
+        this.reportDoctorName = reportDoctorName;
+    }
+
+    public String getReportFindingText() {
+        return reportFindingText;
+    }
+
+    public void setReportFindingText(String reportFindingText) {
+        this.reportFindingText = reportFindingText;
     }
 
     public LocalDateTime getScheduledAt() {

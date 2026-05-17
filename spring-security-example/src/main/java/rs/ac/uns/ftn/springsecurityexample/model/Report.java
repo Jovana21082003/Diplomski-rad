@@ -35,6 +35,10 @@ public class Report {
     @JoinColumn(name = "examination_id", unique = true)
     private Examination examination;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "operation_id", unique = true)
+    private Operation operation;
+
     public Long getId() {
         return id;
     }
@@ -89,5 +93,13 @@ public class Report {
 
     public void setExamination(Examination examination) {
         this.examination = examination;
+    }
+
+    public Operation getOperation() {
+        return operation;
+    }
+
+    public void setOperation(Operation operation) {
+        this.operation = operation;
     }
 }

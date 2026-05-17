@@ -8,7 +8,6 @@
       <div class="sidebar-card">
         <span class="sidebar-eyebrow">Radni prostor</span>
         <h1>{{ user.firstName }} {{ user.lastName }}</h1>
-        <p>Leva navigacija sada drži sve preglede na jednom mestu, a forme se otvaraju unutar iste radne strane.</p>
       </div>
 
       <nav class="section-nav" aria-label="Sekcije radnog prostora">
@@ -22,18 +21,6 @@
           <span>{{ section.description }}</span>
         </button>
       </nav>
-
-      <div class="sidebar-actions" *ngIf="quickActions.length">
-        <span class="sidebar-actions-title">Brze akcije</span>
-        <button
-          *ngFor="let action of quickActions"
-          type="button"
-          class="quick-action"
-          [class.active]="openFormKind === action.kind"
-          (click)="openInlineForm(action.kind)">
-          {{ action.label }}
-        </button>
-      </div>
     </aside>
 
     <div class="workspace-main">
@@ -396,7 +383,7 @@
                   <th>Avans</th>
                   <th>Preop mišljenje</th>
                   <th>Status</th>
-                  <th *ngIf="canManageAdmin">Akcije</th>
+                  <th>Akcije</th>
                 </tr>
               </thead>
               <tbody>
@@ -446,15 +433,18 @@
                       {{ operation.status }}
                     </span>
                   </td>
-                  <td *ngIf="canManageAdmin">
+                  <td>
                     <div class="operation-actions">
-                      <button class="ghost-button small-button" type="button" (click)="confirmAdvancePayment(operation)" [disabled]="operation.advancePaid || operation.status === 'CANCELLED'">
+                      <button class="ghost-button small-button" type="button" (click)="openOperationDetails(operation)">
+                        Detalji
+                      </button>
+                      <button *ngIf="canManageAdmin" class="ghost-button small-button" type="button" (click)="confirmAdvancePayment(operation)" [disabled]="operation.advancePaid || operation.status === 'CANCELLED'">
                         Potvrdi avans
                       </button>
-                      <button class="ghost-button small-button" type="button" (click)="confirmOperation(operation)" [disabled]="!operation.readyForConfirmation || operation.status !== 'PENDING_CONFIRMATION'">
+                      <button *ngIf="canManageAdmin" class="ghost-button small-button" type="button" (click)="confirmOperation(operation)" [disabled]="!operation.readyForConfirmation || operation.status !== 'PENDING_CONFIRMATION'">
                         Potvrdi operaciju
                       </button>
-                      <button class="ghost-button small-button" type="button" (click)="cancelOperation(operation)" [disabled]="operation.status === 'CANCELLED'">
+                      <button *ngIf="canManageAdmin" class="ghost-button small-button" type="button" (click)="cancelOperation(operation)" [disabled]="operation.status === 'CANCELLED'">
                         Otkaži
                       </button>
                     </div>
@@ -472,10 +462,10 @@
               <p>Administracija šifarnika, odeljenja i prostorija sada ostaje u okviru istog radnog ekrana.</p>
             </div>
             <div class="organization-actions">
-              <button *ngIf="canManageAdmin || canManageExaminationTypes" class="ghost-button" type="button" (click)="openInlineForm('examination-type')">
+              <button *ngIf="canManageAdmin || canManageExaminationTypes" class="primary-button" type="button" (click)="openInlineForm('examination-type')">
                 Dodaj vrstu
               </button>
-              <button *ngIf="canManageAdmin" class="ghost-button" type="button" (click)="openInlineForm('department')">
+              <button *ngIf="canManageAdmin" class="primary-button" type="button" (click)="openInlineForm('department')">
                 Dodaj odeljenje
               </button>
               <button *ngIf="canManageAdmin" class="primary-button" type="button" (click)="openInlineForm('room')">

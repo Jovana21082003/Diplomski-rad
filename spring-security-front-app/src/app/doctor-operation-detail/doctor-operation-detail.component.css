@@ -1,0 +1,428 @@
+.detail-shell {
+  padding: 2rem 2rem 3rem;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.detail-header p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--surface-stroke);
+  border-radius: 28px;
+  box-shadow: var(--shadow-card);
+  padding: 1.4rem;
+}
+
+.detail-card h2,
+.reports-block h3 {
+  margin: 0 0 0.8rem;
+}
+
+.status-banner {
+  margin-bottom: 1rem;
+  border-radius: 18px;
+  padding: 0.95rem 1rem;
+  background: rgba(24, 97, 91, 0.12);
+  color: var(--color-accent-strong);
+  border: 1px solid rgba(24, 97, 91, 0.2);
+}
+
+.status-banner.error {
+  background: rgba(158, 64, 41, 0.12);
+  color: #8a2d18;
+  border-color: rgba(158, 64, 41, 0.22);
+}
+
+.info-list {
+  margin: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.info-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgba(27, 53, 77, 0.08);
+}
+
+.info-list dt {
+  color: var(--color-muted);
+}
+
+.info-list dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.reports-block {
+  margin-top: 1.25rem;
+}
+
+.reports-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.chart-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.mini-stat {
+  border-radius: 20px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(27, 53, 77, 0.08);
+}
+
+.mini-stat span {
+  display: block;
+  color: var(--color-muted);
+  margin-bottom: 0.3rem;
+}
+
+.mini-stat strong {
+  display: block;
+}
+
+.report-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.report-card {
+  border-radius: 20px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(27, 53, 77, 0.08);
+}
+
+.report-card p {
+  margin: 0.6rem 0 0;
+  line-height: 1.6;
+}
+
+.report-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-muted);
+}
+
+.empty-copy {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.completion-card p {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+.calculator-shell {
+  margin-bottom: 1.4rem;
+}
+
+.calculator-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(27, 53, 77, 0.06), rgba(255, 255, 255, 0.84));
+  border: 1px solid rgba(27, 53, 77, 0.12);
+}
+
+.calculator-toggle h3 {
+  margin: 0 0 0.35rem;
+}
+
+.calculator-toggle p {
+  margin: 0;
+}
+
+.dosage-calculator-card {
+  margin-top: 0.9rem;
+  padding: 1.1rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(27, 53, 77, 0.1);
+}
+
+.dosage-grid,
+.dosage-stat-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dosage-actions {
+  margin-top: 0.9rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dosage-result-card {
+  margin-top: 1rem;
+  border-radius: 20px;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(24, 97, 91, 0.05), rgba(255, 255, 255, 0.92));
+  border: 1px solid rgba(24, 97, 91, 0.12);
+}
+
+.dosage-result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.9rem;
+}
+
+.dosage-result-head span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--color-muted);
+}
+
+.dosage-copy {
+  margin: 1rem 0 0;
+  line-height: 1.6;
+}
+
+.dosage-warning-list {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.dosage-warning-list p {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(158, 64, 41, 0.08);
+  color: #8a2d18;
+}
+
+.semantic-search-card {
+  margin-bottom: 1.4rem;
+  padding: 1.1rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(24, 97, 91, 0.06), rgba(255, 255, 255, 0.82));
+  border: 1px solid rgba(24, 97, 91, 0.14);
+}
+
+.semantic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.semantic-head h3 {
+  margin: 0 0 0.35rem;
+}
+
+.semantic-head p {
+  margin: 0;
+}
+
+.literature-message {
+  margin-top: 0.9rem;
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+  background: rgba(24, 97, 91, 0.1);
+  color: var(--color-accent-strong);
+}
+
+.literature-message.error {
+  background: rgba(158, 64, 41, 0.12);
+  color: #8a2d18;
+}
+
+.literature-results {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.literature-result-card {
+  border-radius: 20px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(27, 53, 77, 0.08);
+}
+
+.literature-result-card p {
+  margin: 0.75rem 0 0;
+  line-height: 1.65;
+}
+
+.literature-result-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.literature-result-meta span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.literature-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.literature-badges span {
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(24, 97, 91, 0.08);
+  color: var(--color-accent-strong);
+}
+
+.literature-actions {
+  margin-top: 0.8rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-grid span {
+  font-size: 0.86rem;
+  color: var(--color-muted);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--surface-stroke);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0.85rem 0.95rem;
+  font: inherit;
+  color: var(--color-text);
+  outline: none;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primary-button,
+.ghost-button {
+  border: 0;
+  border-radius: 18px;
+  padding: 0.92rem 1.1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #18615b, #0f4e49);
+  color: white;
+}
+
+.ghost-button {
+  background: rgba(24, 97, 91, 0.08);
+  color: var(--color-accent-strong);
+}
+
+.small-button {
+  padding: 0.65rem 0.9rem;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 900px) {
+  .detail-grid,
+  .chart-preview-grid,
+  .dosage-grid,
+  .dosage-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .detail-shell {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .detail-header,
+  .header-actions,
+  .reports-head,
+  .calculator-toggle,
+  .semantic-head,
+  .dosage-result-head,
+  .literature-result-meta,
+  .literature-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .info-list div,
+  .report-meta {
+    flex-direction: column;
+  }
+
+  .info-list dd {
+    text-align: left;
+  }
+}

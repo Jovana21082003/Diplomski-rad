@@ -1,5 +1,7 @@
 .form-shell {
-  padding: 2rem 2rem 3rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
 }
 
 .embedded-form-shell {
@@ -19,7 +21,7 @@
   margin-bottom: 0.55rem;
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
-  background: rgba(24, 97, 91, 0.08);
+  background: rgba(15, 118, 110, 0.08);
   color: var(--color-accent-strong);
   font-size: 0.78rem;
   font-weight: 700;
@@ -40,11 +42,13 @@
 }
 
 .form-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(247, 250, 249, 0.96));
-  border: 1px solid rgba(27, 53, 77, 0.08);
-  border-radius: 28px;
-  box-shadow: 0 22px 44px rgba(15, 78, 73, 0.08);
-  padding: 1.5rem;
+  background:
+    radial-gradient(circle at top right, rgba(15, 118, 110, 0.08), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(245, 249, 251, 0.96));
+  border: 1px solid rgba(18, 38, 58, 0.08);
+  border-radius: 30px;
+  box-shadow: var(--shadow-card);
+  padding: 1.6rem;
 }
 
 .status-banner {
@@ -88,10 +92,10 @@ input,
 select,
 textarea {
   width: 100%;
-  border-radius: 16px;
-  border: 1px solid rgba(27, 53, 77, 0.14);
+  border-radius: 18px;
+  border: 1px solid rgba(18, 38, 58, 0.14);
   background: rgba(255, 255, 255, 0.92);
-  padding: 0.85rem 0.95rem;
+  padding: 0.92rem 1rem;
   font: inherit;
   color: var(--color-text);
   outline: none;
@@ -101,8 +105,8 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: rgba(24, 97, 91, 0.45);
-  box-shadow: 0 0 0 4px rgba(24, 97, 91, 0.12);
+  border-color: rgba(15, 118, 110, 0.45);
+  box-shadow: var(--shadow-focus);
 }
 
 label.invalid input,
@@ -128,14 +132,15 @@ label.invalid textarea {
 
 .team-member-card {
   width: 100%;
-  border: 1px solid rgba(27, 53, 77, 0.12);
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(245, 249, 248, 0.96));
+  border: 1px solid rgba(18, 38, 58, 0.12);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 248, 250, 0.96));
   padding: 1rem;
   text-align: left;
   color: var(--color-text);
   cursor: pointer;
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+  box-shadow: var(--shadow-soft);
 }
 
 .team-member-card:hover {
@@ -144,9 +149,9 @@ label.invalid textarea {
 }
 
 .team-member-card.selected {
-  border-color: rgba(24, 97, 91, 0.38);
-  background: linear-gradient(180deg, rgba(24, 97, 91, 0.10), rgba(255, 255, 255, 0.98));
-  box-shadow: 0 18px 32px rgba(15, 78, 73, 0.12);
+  border-color: rgba(15, 118, 110, 0.38);
+  background: linear-gradient(180deg, rgba(15, 118, 110, 0.1), rgba(255, 255, 255, 0.98));
+  box-shadow: 0 18px 32px rgba(11, 93, 87, 0.12);
 }
 
 .team-member-main {
@@ -220,13 +225,13 @@ label.invalid textarea {
 }
 
 .primary-button {
-  background: linear-gradient(135deg, #18615b, #0f4e49);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
   color: white;
-  box-shadow: 0 18px 32px rgba(15, 78, 73, 0.24);
+  box-shadow: 0 16px 30px rgba(11, 93, 87, 0.22);
 }
 
 .ghost-button {
-  background: rgba(24, 97, 91, 0.08);
+  background: rgba(15, 118, 110, 0.08);
   color: var(--color-accent-strong);
 }
 

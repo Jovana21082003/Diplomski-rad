@@ -1,0 +1,398 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ClinicService, UserService } from '../service';
+
+@Component({
+  selector: 'app-doctor-operation-detail',
+  templateUrl: './doctor-operation-detail.component.html',
+  styleUrls: ['./doctor-operation-detail.component.css']
+})
+export class DoctorOperationDetailComponent implements OnInit {
+  operation: any;
+  patient: any = null;
+  semanticQuery = '';
+  literatureResults: any[] = [];
+  searchingLiterature = false;
+  literatureMessage = '';
+  literatureMessageType: 'info' | 'error' = 'info';
+  showDosageCalculator = false;
+  dosageProducts: any[] = [];
+  selectedDosageProduct: any = null;
+  dosageAgeYears: number | null = null;
+  dosageAdditionalMonths: number | null = null;
+  dosageWeightKg: number | null = null;
+  dosageLoading = false;
+  dosageMessage = '';
+  dosageMessageType: 'info' | 'error' = 'info';
+  dosageResult: any = null;
+  loading = true;
+  saving = false;
+  notice = '';
+  noticeType: 'success' | 'error' = 'success';
+  reportForm!: FormGroup;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private fb: FormBuilder,
+    private clinicService: ClinicService,
+    public userService: UserService
+  ) {}
+
+  ngOnInit(): void {
+    if (!this.userService.currentUser) {
+      this.userService.getMyInfo().subscribe({
+        next: () => this.initializePage(),
+        error: () => this.router.navigate(['/login'])
+      });
+      return;
+    }
+
+    this.initializePage();
+  }
+
+  get isDoctor(): boolean {
+    return this.userService.hasRole('ROLE_DOCTOR');
+  }
+
+  get isAdmin(): boolean {
+    return this.userService.hasRole('ROLE_ADMIN');
+  }
+
+  get canViewPatientChart(): boolean {
+    return this.isDoctor || this.isAdmin;
+  }
+
+  get canCreateReport(): boolean {
+    if (!this.isDoctor || !this.operation || this.operation.reportId) {
+      return false;
+    }
+
+    if (this.operation.status !== 'CONFIRMED') {
+      return false;
+    }
+
+    const currentDoctorId = this.userService.currentUser?.worker?.id;
+    return Array.isArray(this.operation.doctorIds) && this.operation.doctorIds.includes(currentDoctorId);
+  }
+
+  get previewReports(): any[] {
+    return Array.isArray(this.patient?.reports) ? this.patient.reports.slice(0, 3) : [];
+  }
+
+  submitReport(): void {
+    if (this.reportForm.invalid || !this.operation) {
+      this.reportForm.markAllAsTouched();
+      return;
+    }
+
+    this.saving = true;
+    this.notice = '';
+
+    const payload = {
+      ...this.reportForm.value,
+      doctorId: this.userService.currentUser?.worker?.id
+    };
+
+    this.clinicService.addOperationReport(this.operation.id, payload).subscribe({
+      next: (patient: any) => {
+        this.saving = false;
+        this.patient = patient;
+        this.notice = 'Operativni izveštaj je uspešno sačuvan u kartonu pacijenta.';
+        this.noticeType = 'success';
+        this.loadOperation(this.operation.id);
+      },
+      error: (error: any) => {
+        this.saving = false;
+        this.notice = this.extractMessage(error, 'Čuvanje operativnog izveštaja nije uspelo.');
+        this.noticeType = 'error';
+      }
+    });
+  }
+
+  searchLiterature(): void {
+    const query = this.semanticQuery.trim();
+    if (!query) {
+      this.literatureResults = [];
+      this.literatureMessage = 'Unesi pitanje, simptom, dijagnozu ili terapijsku dilemu za semantičku pretragu.';
+      this.literatureMessageType = 'info';
+      return;
+    }
+
+    this.searchingLiterature = true;
+    this.literatureMessage = '';
+
+    this.clinicService.searchLiterature(query).subscribe({
+      next: (response: any) => {
+        this.searchingLiterature = false;
+        this.literatureResults = Array.isArray(response?.results) ? response.results : [];
+        this.literatureMessage = this.literatureResults.length
+          ? ''
+          : 'Nema dovoljno sličnih delova radova za ovaj upit.';
+        this.literatureMessageType = 'info';
+      },
+      error: (error: any) => {
+        this.searchingLiterature = false;
+        this.literatureResults = [];
+        this.literatureMessage = this.extractMessage(error, 'Semantička pretraga trenutno nije dostupna.');
+        this.literatureMessageType = 'error';
+      }
+    });
+  }
+
+  toggleDosageCalculator(): void {
+    this.showDosageCalculator = !this.showDosageCalculator;
+
+    if (this.showDosageCalculator && !this.dosageProducts.length) {
+      this.loadDosageProducts();
+    }
+  }
+
+  calculateDosage(): void {
+    if (!this.selectedDosageProduct?.productCode) {
+      this.dosageResult = null;
+      this.dosageMessage = 'Odaberi preparat za obračun.';
+      this.dosageMessageType = 'error';
+      return;
+    }
+
+    const totalMonths = (Number(this.dosageAgeYears) || 0) * 12 + (Number(this.dosageAdditionalMonths) || 0);
+    const weightKg = Number(this.dosageWeightKg);
+
+    if (totalMonths < 0) {
+      this.dosageResult = null;
+      this.dosageMessage = 'Uzrast nije ispravan.';
+      this.dosageMessageType = 'error';
+      return;
+    }
+
+    if (!weightKg || weightKg <= 0) {
+      this.dosageResult = null;
+      this.dosageMessage = 'Unesi težinu deteta u kilogramima.';
+      this.dosageMessageType = 'error';
+      return;
+    }
+
+    this.dosageLoading = true;
+    this.dosageMessage = '';
+    this.dosageResult = null;
+
+    this.clinicService.calculatePediatricDosage({
+      productCode: this.selectedDosageProduct.productCode,
+      ageMonths: totalMonths,
+      weightKg
+    }).subscribe({
+      next: (response: any) => {
+        this.dosageLoading = false;
+        this.dosageResult = response;
+        this.dosageMessage = 'Demo obračun je spreman. Lekar mora potvrditi konačnu terapiju.';
+        this.dosageMessageType = 'info';
+      },
+      error: (error: any) => {
+        this.dosageLoading = false;
+        this.dosageResult = null;
+        this.dosageMessage = this.extractMessage(error, 'Obračun doze trenutno nije dostupan.');
+        this.dosageMessageType = 'error';
+      }
+    });
+  }
+
+  insertDosageIntoReport(): void {
+    if (!this.dosageResult) {
+      return;
+    }
+
+    const result = this.dosageResult;
+    const duration = this.formatDuration(result.durationMinDays, result.durationMaxDays);
+    const practical = result.practicalAmountPerAdministration != null
+      ? `${result.practicalAmountPerAdministration} ${result.practicalUnit}`
+      : 'nije dostupno';
+    const totalDaily = result.totalDailyPracticalAmount != null
+      ? `${result.totalDailyPracticalAmount} ${result.practicalUnit}`
+      : 'nije dostupno';
+
+    const text = [
+      `[Pedijatrijski demo kalkulator]`,
+      `Preparat: ${result.displayName}`,
+      `Pacijent: ${this.formatAge(result.patientAgeMonths)}, ${result.patientWeightKg} kg`,
+      result.dosePerAdministrationMg != null ? `Doza po primeni: ${result.dosePerAdministrationMg} mg` : null,
+      `Praktična količina po primeni: ${practical}`,
+      `Učestalost: ${result.frequencyPerDay} puta dnevno`,
+      duration ? `Trajanje: ${duration}` : null,
+      `Ukupno dnevno: ${totalDaily}`,
+      result.administrationInstruction ? `Napomena: ${result.administrationInstruction}` : null
+    ].filter(Boolean).join('\n');
+
+    const control = this.reportForm.get('findingText');
+    const currentValue = control?.value?.trim() || '';
+    control?.setValue(currentValue ? `${currentValue}\n\n${text}` : text);
+    control?.markAsDirty();
+  }
+
+  insertExcerptIntoReport(excerpt: string): void {
+    if (!excerpt) {
+      return;
+    }
+
+    const control = this.reportForm.get('findingText');
+    const currentValue = control?.value?.trim() || '';
+    const nextValue = currentValue
+      ? `${currentValue}\n\n[Relevantan izvod iz literature]\n${excerpt}`
+      : excerpt;
+    control?.setValue(nextValue);
+    control?.markAsDirty();
+  }
+
+  backToWorkspace(): void {
+    this.router.navigate(['/workspace'], { queryParams: { tab: 'operations' } });
+  }
+
+  openPatientChart(): void {
+    if (!this.canViewPatientChart || !this.operation?.patientId) {
+      return;
+    }
+
+    this.router.navigate(['/workspace/patients', this.operation.patientId]);
+  }
+
+  formatDateTime(value: any): string {
+    const date = this.toDate(value);
+    if (!date) {
+      return '—';
+    }
+
+    return new Intl.DateTimeFormat('sr-Latn-RS', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  }
+
+  formatAge(ageMonths: number | null): string {
+    if (ageMonths == null) {
+      return 'uzrast nije dostupan';
+    }
+    const years = Math.floor(ageMonths / 12);
+    const months = ageMonths % 12;
+    if (years > 0 && months > 0) {
+      return `${years} god ${months} mes`;
+    }
+    if (years > 0) {
+      return `${years} god`;
+    }
+    return `${months} mes`;
+  }
+
+  formatDuration(minDays: number | null, maxDays: number | null): string {
+    if (minDays == null && maxDays == null) {
+      return '';
+    }
+    if (minDays != null && maxDays != null && minDays !== maxDays) {
+      return `${minDays}-${maxDays} dana`;
+    }
+    return `${minDays ?? maxDays} dana`;
+  }
+
+  private initializePage(): void {
+    this.reportForm = this.fb.group({
+      performedAt: ['', Validators.required],
+      findingText: ['', Validators.required]
+    });
+    this.literatureMessage = 'Pretragom literature možeš brzo pronaći relevantne delove ORL radova dok pišeš operativni izveštaj.';
+    this.literatureMessageType = 'info';
+    this.dosageMessage = 'Demo kalkulator služi za orijentacioni obračun terapije kod pedijatrijskih ORL pacijenata.';
+    this.dosageMessageType = 'info';
+
+    const operationId = Number(this.route.snapshot.paramMap.get('id'));
+    if (!operationId) {
+      this.router.navigate(['/workspace']);
+      return;
+    }
+
+    this.loadOperation(operationId);
+  }
+
+  private loadOperation(operationId: number): void {
+    this.loading = true;
+
+    this.clinicService.getOperation(operationId).subscribe({
+      next: (operation: any) => {
+        this.operation = operation;
+        this.prefillPerformedAt(operation);
+
+        if (this.canViewPatientChart && operation.patientId) {
+          this.loadPatient(operation.patientId);
+          return;
+        }
+
+        this.loading = false;
+      },
+      error: (error: any) => {
+        this.loading = false;
+        this.notice = this.extractMessage(error, 'Operacija nije pronađena.');
+        this.noticeType = 'error';
+      }
+    });
+  }
+
+  private loadPatient(patientId: number): void {
+    this.clinicService.getPatient(patientId).subscribe({
+      next: (patient: any) => {
+        this.patient = patient;
+        this.loading = false;
+      },
+      error: (error: any) => {
+        this.loading = false;
+        this.notice = this.extractMessage(error, 'Karton pacijenta nije moguće učitati.');
+        this.noticeType = 'error';
+      }
+    });
+  }
+
+  private prefillPerformedAt(operation: any): void {
+    const source = operation.plannedEndAt || operation.scheduledAt;
+    const date = this.toDate(source);
+    if (!date) {
+      return;
+    }
+
+    const localValue = `${date.getFullYear()}-${this.pad(date.getMonth() + 1)}-${this.pad(date.getDate())}T${this.pad(date.getHours())}:${this.pad(date.getMinutes())}`;
+    this.reportForm.patchValue({ performedAt: localValue }, { emitEvent: false });
+  }
+
+  private loadDosageProducts(): void {
+    this.clinicService.getPediatricDosageProducts().subscribe({
+      next: (products: any) => {
+        this.dosageProducts = Array.isArray(products) ? products : [];
+      },
+      error: (error: any) => {
+        this.dosageMessage = this.extractMessage(error, 'Lista preparata za kalkulator nije dostupna.');
+        this.dosageMessageType = 'error';
+      }
+    });
+  }
+
+  private toDate(value: any): Date | null {
+    if (!value) {
+      return null;
+    }
+
+    if (Array.isArray(value)) {
+      const [year, month, day, hour = 0, minute = 0, second = 0] = value;
+      return new Date(year, month - 1, day, hour, minute, second);
+    }
+
+    return new Date(value);
+  }
+
+  private pad(value: number): string {
+    return value.toString().padStart(2, '0');
+  }
+
+  private extractMessage(error: any, fallback: string): string {
+    return error?.error?.message || error?.message || fallback;
+  }
+}

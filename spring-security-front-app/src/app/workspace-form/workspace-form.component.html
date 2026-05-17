@@ -265,11 +265,9 @@
             <small class="field-error" *ngIf="hasFieldError('advanceAmount')">{{ getFieldError('advanceAmount') }}</small>
           </label>
           <label class="full-span info-note">
-            <span>Napomena</span>
-            <small class="picker-help">Preoperativni pregled se više ne bira unapred. Nakon kreiranja operacije administrator posebno zakazuje preoperativni pregled, a sistem kasnije automatski prikazuje da li je anesteziolog dao pozitivno mišljenje.</small>
           </label>
           <label class="full-span picker-field team-picker-field" [class.invalid]="hasFieldError('doctorIds')">
-            <span>Operativni tim lekara</span>
+            <span><strong>Operativni tim lekara</strong></span>
             <div class="team-picker-grid">
               <button
                 *ngFor="let doctor of operationDoctorOptions"
@@ -291,7 +289,7 @@
             <small class="field-error" *ngIf="hasFieldError('doctorIds')">{{ getFieldError('doctorIds') }}</small>
           </label>
           <label class="full-span picker-field team-picker-field" [class.invalid]="hasFieldError('nurseIds')">
-            <span>Operativni tim sestara/tehničara</span>
+            <span><strong> Operativni tim sestara/tehničara </strong></span>
             <div class="team-picker-grid">
               <button
                 *ngFor="let nurse of operationNurseOptions"

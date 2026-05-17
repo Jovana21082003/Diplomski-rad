@@ -261,6 +261,14 @@ export class WorkspaceComponent implements OnInit {
     });
   }
 
+  openOperationDetails(operation: any): void {
+    if (!operation?.id) {
+      return;
+    }
+
+    this.router.navigate(['/workspace/operations', operation.id]);
+  }
+
   cancelExamination(examination: any): void {
     this.clinicService.cancelExamination(examination.id, {}).subscribe({
       next: () => {

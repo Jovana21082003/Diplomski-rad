@@ -68,6 +68,10 @@ export class ClinicService {
     return this.apiService.get(this.config.operations_url);
   }
 
+  getOperation(id: number) {
+    return this.apiService.get(`${this.config.operations_url}/${id}`);
+  }
+
   getMyExaminations() {
     return this.apiService.get(`${this.config.examinations_url.replace('/examinations', '')}/patient-portal/examinations`);
   }
@@ -94,6 +98,10 @@ export class ClinicService {
 
   cancelOperation(id: number, payload: any = {}) {
     return this.apiService.patch(`${this.config.operations_url}/${id}/cancel`, JSON.stringify(payload));
+  }
+
+  addOperationReport(id: number, payload: any) {
+    return this.apiService.postBody(`${this.config.operations_url}/${id}/report`, JSON.stringify(payload));
   }
 
   completeExamination(id: number, payload: any) {
