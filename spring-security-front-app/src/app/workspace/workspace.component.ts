@@ -25,13 +25,15 @@ export class WorkspaceComponent implements OnInit {
   patients: any[] = [];
   patientRecord: any = null;
   patientExaminations: any[] = [];
+  patientOperations: any[] = [];
   employees: any[] = [];
   departments: any[] = [];
   rooms: any[] = [];
   examinationTypes: any[] = [];
   examinations: any[] = [];
   operations: any[] = [];
-  doctorDateFilter = '';
+  scheduleDateFilter = '';
+  scheduleTypeFilter: 'ALL' | 'EXAMINATION' | 'OPERATION' = 'ALL';
   doctorPatientSearch = '';
   patientDateFilter = '';
   patientStatusFilter = 'ALL';
@@ -88,16 +90,14 @@ export class WorkspaceComponent implements OnInit {
     if (this.isPatient) {
       return [
         { key: 'record', label: 'Moj karton', description: 'Lični podaci i izveštaji' },
-        { key: 'examinations', label: 'Moji pregledi', description: 'Statusi, termini i istorija' },
-        { key: 'operations', label: 'Moj raspored operacija', description: 'Potvrđeni operativni termini' }
+        { key: 'schedule', label: 'Moj raspored', description: 'Pregledi i operacije na jednom mestu' }
       ];
     }
 
     if (this.isDoctor) {
       return [
-        { key: 'schedule', label: 'Moj raspored', description: 'Dnevna agenda pregleda' },
-        { key: 'patients', label: 'Pacijenti', description: 'Pretraga i kartoni pacijenata' },
-        { key: 'operations', label: 'Moj raspored operacija', description: 'Potvrđeni operativni termini' }
+        { key: 'schedule', label: 'Moj raspored', description: 'Pregledi i operacije na jednom mestu' },
+        { key: 'patients', label: 'Pacijenti', description: 'Pretraga i kartoni pacijenata' }
       ];
     }
 
@@ -136,17 +136,6 @@ export class WorkspaceComponent implements OnInit {
     return actions;
   }
 
-  get doctorScheduledExaminations(): any[] {
-    if (!this.isDoctor || !this.doctorWorkerId) {
-      return [];
-    }
-
-    return this.examinations
-      .filter(examination => examination.doctorId === this.doctorWorkerId && examination.status === 'SCHEDULED')
-      .filter(examination => this.matchesSelectedDate(examination.scheduledAt))
-      .sort((left, right) => this.toTimestamp(left.scheduledAt) - this.toTimestamp(right.scheduledAt));
-  }
-
   get filteredDoctorPatients(): any[] {
     const term = this.normalize(this.doctorPatientSearch);
     if (!term) {
@@ -159,18 +148,11 @@ export class WorkspaceComponent implements OnInit {
     });
   }
 
-  get filteredPatientExaminations(): any[] {
-    return this.patientExaminations
-      .filter(examination => this.patientStatusFilter === 'ALL' || examination.status === this.patientStatusFilter)
-      .filter(examination => this.matchesSelectedPatientDate(examination.scheduledAt))
-      .sort((left, right) => this.toTimestamp(right.scheduledAt) - this.toTimestamp(left.scheduledAt));
-  }
-
-  get doctorAgendaGroups(): { dateLabel: string, items: any[] }[] {
+  get scheduleGroups(): { dateLabel: string, items: any[] }[] {
     const groups = new Map<string, { dateLabel: string, items: any[] }>();
 
-    this.doctorScheduledExaminations.forEach(examination => {
-      const date = this.toDate(examination.scheduledAt);
+    this.scheduleItems.forEach(item => {
+      const date = this.toDate(item.scheduledAt);
       if (!date) {
         return;
       }
@@ -187,15 +169,31 @@ export class WorkspaceComponent implements OnInit {
         });
       }
 
-      groups.get(groupKey)?.items.push(examination);
+      groups.get(groupKey)?.items.push(item);
     });
 
     return Array.from(groups.values());
   }
 
+  get scheduleItems(): any[] {
+    const items = this.isPatient ? this.buildPatientScheduleItems() : this.buildDoctorScheduleItems();
+
+    return items
+      .filter(item => this.scheduleTypeFilter === 'ALL' || item.scheduleType === this.scheduleTypeFilter)
+      .filter(item => this.matchesSelectedScheduleDate(item.scheduledAt))
+      .sort((left, right) => this.toTimestamp(left.scheduledAt) - this.toTimestamp(right.scheduledAt));
+  }
+
   get sortedOperations(): any[] {
     return [...this.operations]
       .sort((left, right) => this.toTimestamp(left.scheduledAt) - this.toTimestamp(right.scheduledAt));
+  }
+
+  get filteredPatientExaminations(): any[] {
+    return this.patientExaminations
+      .filter(examination => this.patientStatusFilter === 'ALL' || examination.status === this.patientStatusFilter)
+      .filter(examination => this.matchesSelectedPatientDate(examination.scheduledAt))
+      .sort((left, right) => this.toTimestamp(right.scheduledAt) - this.toTimestamp(left.scheduledAt));
   }
 
   selectSection(section: WorkspaceSection): void {
@@ -310,8 +308,8 @@ export class WorkspaceComponent implements OnInit {
     }).format(date);
   }
 
-  clearDoctorDateFilter(): void {
-    this.doctorDateFilter = '';
+  clearScheduleDateFilter(): void {
+    this.scheduleDateFilter = '';
   }
 
   clearPatientDateFilter(): void {
@@ -385,10 +383,12 @@ export class WorkspaceComponent implements OnInit {
         this.clinicService.getOperations().subscribe({
           next: (operations) => {
             this.operations = operations;
+            this.patientOperations = operations;
             this.loading = false;
           },
           error: () => {
             this.operations = [];
+            this.patientOperations = [];
             this.loading = false;
           }
         });
@@ -396,6 +396,7 @@ export class WorkspaceComponent implements OnInit {
       error: () => {
         this.patientExaminations = [];
         this.operations = [];
+        this.patientOperations = [];
         this.loading = false;
       }
     });
@@ -486,8 +487,8 @@ export class WorkspaceComponent implements OnInit {
     return date ? date.getTime() : 0;
   }
 
-  private matchesSelectedDate(value: any): boolean {
-    if (!this.doctorDateFilter) {
+  private matchesSelectedScheduleDate(value: any): boolean {
+    if (!this.scheduleDateFilter) {
       return true;
     }
 
@@ -497,7 +498,7 @@ export class WorkspaceComponent implements OnInit {
     }
 
     const currentDate = `${date.getFullYear()}-${this.pad(date.getMonth() + 1)}-${this.pad(date.getDate())}`;
-    return currentDate === this.doctorDateFilter;
+    return currentDate === this.scheduleDateFilter;
   }
 
   private matchesSelectedPatientDate(value: any): boolean {
@@ -512,6 +513,53 @@ export class WorkspaceComponent implements OnInit {
 
     const currentDate = `${date.getFullYear()}-${this.pad(date.getMonth() + 1)}-${this.pad(date.getDate())}`;
     return currentDate === this.patientDateFilter;
+  }
+
+  private buildDoctorScheduleItems(): any[] {
+    if (!this.isDoctor || !this.doctorWorkerId) {
+      return [];
+    }
+
+    const examinationItems = this.examinations
+      .filter(examination => examination.doctorId === this.doctorWorkerId)
+      .filter(examination => examination.status === 'SCHEDULED')
+      .map(examination => ({
+        ...examination,
+        scheduleType: 'EXAMINATION',
+        scheduleLabel: examination.examinationTypeName || examination.examinationKind,
+        scheduleRoute: ['/workspace/examinations', examination.id]
+      }));
+
+    const operationItems = this.operations
+      .filter(operation => Array.isArray(operation.doctorIds) && operation.doctorIds.includes(this.doctorWorkerId))
+      .filter(operation => operation.status === 'CONFIRMED' || operation.status === 'COMPLETED')
+      .map(operation => ({
+        ...operation,
+        scheduleType: 'OPERATION',
+        scheduleLabel: `Operacija · ${operation.roomLabel}`,
+        scheduleRoute: ['/workspace/operations', operation.id]
+      }));
+
+    return [...examinationItems, ...operationItems];
+  }
+
+  private buildPatientScheduleItems(): any[] {
+    const examinationItems = this.patientExaminations
+      .filter(examination => this.patientStatusFilter === 'ALL' || examination.status === this.patientStatusFilter)
+      .map(examination => ({
+        ...examination,
+        scheduleType: 'EXAMINATION',
+        scheduleLabel: examination.examinationTypeName || examination.examinationKind
+      }));
+
+    const operationItems = this.patientOperations
+      .map(operation => ({
+        ...operation,
+        scheduleType: 'OPERATION',
+        scheduleLabel: `Operacija · ${operation.roomLabel}`
+      }));
+
+    return [...examinationItems, ...operationItems];
   }
 
   private normalize(value: string): string {

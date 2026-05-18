@@ -21,6 +21,31 @@
     <form [formGroup]="form" class="form-grid" (ngSubmit)="submit()">
       <ng-container [ngSwitch]="formKind">
         <ng-container *ngSwitchCase="'patient'">
+          <label [class.invalid]="hasFieldError('username')">
+            <span>Korisničko ime</span>
+            <input type="text" formControlName="username" />
+            <small class="field-error" *ngIf="hasFieldError('username')">{{ getFieldError('username') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('password')">
+            <span>Lozinka</span>
+            <div class="password-field">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="showPassword ? 'Sakrij lozinku' : 'Prikaži lozinku'"
+                [attr.aria-pressed]="showPassword"
+                (click)="togglePasswordVisibility()">
+                <svg *ngIf="!showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5C6.5 5 2.1 8.4 1 12c1.1 3.6 5.5 7 11 7s9.9-3.4 11-7c-1.1-3.6-5.5-7-11-7Zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4Zm0-2.2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                </svg>
+                <svg *ngIf="showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3.3 2 18.7 18.7-1.4 1.4-3.2-3.2A12.8 12.8 0 0 1 12 20c-5.5 0-9.9-3.4-11-7a11.8 11.8 0 0 1 4.5-5.8L1.9 3.4 3.3 2Zm8.7 6.5 3.5 3.5a4 4 0 0 0-3.5-3.5Zm0 7.5a4 4 0 0 1-4-4c0-.6.1-1.1.3-1.6l5.3 5.3c-.5.2-1 .3-1.6.3Zm10-4c-.5 1.6-1.7 3.2-3.4 4.4l-1.5-1.5A9.8 9.8 0 0 0 20.6 12C19.5 9 16 6.5 12 6.5c-.9 0-1.8.1-2.6.4L7.7 5.2A12.7 12.7 0 0 1 12 4c5.5 0 9.9 3.4 11 8Z"/>
+                </svg>
+              </button>
+            </div>
+            <small class="field-error" *ngIf="hasFieldError('password')">{{ getFieldError('password') }}</small>
+          </label>
           <label [class.invalid]="hasFieldError('jmbg')">
             <span>JMBG</span>
             <input type="text" formControlName="jmbg" />
@@ -64,7 +89,22 @@
           </label>
           <label [class.invalid]="hasFieldError('password')">
             <span>Lozinka</span>
-            <input type="text" formControlName="password" />
+            <div class="password-field">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="showPassword ? 'Sakrij lozinku' : 'Prikaži lozinku'"
+                [attr.aria-pressed]="showPassword"
+                (click)="togglePasswordVisibility()">
+                <svg *ngIf="!showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5C6.5 5 2.1 8.4 1 12c1.1 3.6 5.5 7 11 7s9.9-3.4 11-7c-1.1-3.6-5.5-7-11-7Zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4Zm0-2.2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                </svg>
+                <svg *ngIf="showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3.3 2 18.7 18.7-1.4 1.4-3.2-3.2A12.8 12.8 0 0 1 12 20c-5.5 0-9.9-3.4-11-7a11.8 11.8 0 0 1 4.5-5.8L1.9 3.4 3.3 2Zm8.7 6.5 3.5 3.5a4 4 0 0 0-3.5-3.5Zm0 7.5a4 4 0 0 1-4-4c0-.6.1-1.1.3-1.6l5.3 5.3c-.5.2-1 .3-1.6.3Zm10-4c-.5 1.6-1.7 3.2-3.4 4.4l-1.5-1.5A9.8 9.8 0 0 0 20.6 12C19.5 9 16 6.5 12 6.5c-.9 0-1.8.1-2.6.4L7.7 5.2A12.7 12.7 0 0 1 12 4c5.5 0 9.9 3.4 11 8Z"/>
+                </svg>
+              </button>
+            </div>
             <small class="field-error" *ngIf="hasFieldError('password')">{{ getFieldError('password') }}</small>
           </label>
           <label [class.invalid]="hasFieldError('firstName')">

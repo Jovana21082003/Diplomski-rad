@@ -212,38 +212,70 @@
 
         <section class="panel panel-wide" *ngSwitchCase="'schedule'">
           <div class="panel-head">
-            <h2>Zakazani pregledi</h2>
-            <p>Pregledi koje treba da obaviš, raspoređeni po datumima kao agenda.</p>
+            <h2>{{ isPatient ? 'Moj raspored termina' : 'Moj raspored' }}</h2>
+            <p *ngIf="isDoctor">Pregledi i operacije na kojima učestvuješ, objedinjeni na jednom mestu.</p>
+            <p *ngIf="isPatient">Pregledi i operacije povezani sa tvojim nalogom, objedinjeni na jednom mestu.</p>
           </div>
 
           <div class="doctor-filters">
             <label class="filter-field">
               <span>Izaberi datum</span>
-              <input type="date" [(ngModel)]="doctorDateFilter" />
+              <input type="date" [(ngModel)]="scheduleDateFilter" />
             </label>
-            <button *ngIf="doctorDateFilter" class="ghost-button" type="button" (click)="clearDoctorDateFilter()">Prikaži sve</button>
+            <label class="filter-field">
+              <span>Tip termina</span>
+              <select [(ngModel)]="scheduleTypeFilter">
+                <option value="ALL">Sve</option>
+                <option value="EXAMINATION">Pregledi</option>
+                <option value="OPERATION">Operacije</option>
+              </select>
+            </label>
+            <label class="filter-field" *ngIf="isPatient">
+              <span>Status pregleda</span>
+              <select [(ngModel)]="patientStatusFilter">
+                <option value="ALL">Svi statusi pregleda</option>
+                <option value="SCHEDULED">Zakazani</option>
+                <option value="COMPLETED">Obavljeni</option>
+                <option value="CANCELLED">Otkazani</option>
+              </select>
+            </label>
+            <button *ngIf="scheduleDateFilter" class="ghost-button" type="button" (click)="clearScheduleDateFilter()">Prikaži sve</button>
           </div>
 
-          <div *ngIf="doctorAgendaGroups.length; else noDoctorSchedule" class="agenda-groups">
-            <section class="agenda-group" *ngFor="let group of doctorAgendaGroups">
+          <div *ngIf="scheduleGroups.length; else noDoctorSchedule" class="agenda-groups">
+            <section class="agenda-group" *ngFor="let group of scheduleGroups">
               <div class="agenda-date">{{ group.dateLabel }}</div>
               <div class="agenda-list">
-                <a class="agenda-card" *ngFor="let examination of group.items" [routerLink]="['/workspace/examinations', examination.id]">
-                  <div class="agenda-time">
-                    <strong>{{ formatTime(examination.scheduledAt) }}</strong>
-                    <span>{{ formatTime(examination.plannedEndAt) }}</span>
-                  </div>
-                  <div class="agenda-body">
-                    <strong>{{ examination.patientName }}</strong>
-                    <span>{{ examination.roomLabel }} · {{ examination.examinationTypeName || examination.examinationKind }}</span>
-                  </div>
-                </a>
+                <ng-container *ngFor="let item of group.items">
+                  <a *ngIf="isDoctor" class="agenda-card" [routerLink]="item.scheduleRoute">
+                    <div class="agenda-time">
+                      <strong>{{ formatTime(item.scheduledAt) }}</strong>
+                      <span>{{ formatTime(item.plannedEndAt) }}</span>
+                    </div>
+                    <div class="agenda-body">
+                      <strong>{{ item.patientName }}</strong>
+                      <span>{{ item.scheduleLabel }}</span>
+                      <span>{{ item.scheduleType === 'EXAMINATION' ? item.roomLabel : (item.doctorNames?.join(', ') || item.roomLabel) }}</span>
+                    </div>
+                  </a>
+                  <article *ngIf="isPatient" class="agenda-card static-card">
+                    <div class="agenda-time">
+                      <strong>{{ formatTime(item.scheduledAt) }}</strong>
+                      <span>{{ formatTime(item.plannedEndAt) }}</span>
+                    </div>
+                    <div class="agenda-body">
+                      <strong>{{ item.scheduleType === 'EXAMINATION' ? 'Pregled' : 'Operacija' }}</strong>
+                      <span>{{ item.scheduleLabel }}</span>
+                      <span>Status: {{ item.status }}</span>
+                    </div>
+                  </article>
+                </ng-container>
               </div>
             </section>
           </div>
 
           <ng-template #noDoctorSchedule>
-            <p class="empty-copy">Trenutno nemaš zakazanih pregleda za obradu.</p>
+            <p class="empty-copy">Trenutno nema dostupnih termina za izabrane filtere.</p>
           </ng-template>
         </section>
 
@@ -429,7 +461,7 @@
                     </div>
                   </td>
                   <td>
-                    <span class="status-pill" [class.completed]="operation.status === 'CONFIRMED'" [class.cancelled]="operation.status === 'CANCELLED'">
+                    <span class="status-pill" [class.completed]="operation.status === 'COMPLETED'" [class.cancelled]="operation.status === 'CANCELLED'">
                       {{ operation.status }}
                     </span>
                   </td>

@@ -161,7 +161,6 @@
           <div class="dosage-result-head">
             <div>
               <strong>{{ dosageResult.displayName }}</strong>
-              <span>{{ dosageResult.strengthDescription }}</span>
             </div>
             <button class="ghost-button small-button" type="button" (click)="insertDosageIntoReport()">
               Ubaci u izveštaj
@@ -193,11 +192,6 @@
               <span>Trajanje</span>
               <strong>{{ formatDuration(dosageResult.durationMinDays, dosageResult.durationMaxDays) || 'N/A' }}</strong>
             </article>
-          </div>
-
-          <p class="dosage-copy" *ngIf="dosageResult.administrationInstruction">{{ dosageResult.administrationInstruction }}</p>
-          <div class="dosage-warning-list" *ngIf="dosageResult.warnings?.length">
-            <p *ngFor="let warning of dosageResult.warnings">{{ warning }}</p>
           </div>
         </div>
       </div>

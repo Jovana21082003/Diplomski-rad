@@ -241,6 +241,8 @@ public class OperationManagementServiceImpl implements OperationManagementServic
 
         operation.getPatient().getMedicalRecord().getReports().add(report);
         reportRepository.save(report);
+        operation.setStatus(OperationStatus.COMPLETED);
+        operationRepository.save(operation);
 
         return mapToPatientResponse(operation.getPatient());
     }
@@ -430,12 +432,12 @@ public class OperationManagementServiceImpl implements OperationManagementServic
         }
 
         if (user.getPatient() != null) {
-            return operation.getStatus() == OperationStatus.CONFIRMED
+            return (operation.getStatus() == OperationStatus.CONFIRMED || operation.getStatus() == OperationStatus.COMPLETED)
                     && operation.getPatient().getId().equals(user.getPatient().getId());
         }
 
         if (user.getWorker() instanceof Doctor doctor) {
-            return operation.getStatus() == OperationStatus.CONFIRMED
+            return (operation.getStatus() == OperationStatus.CONFIRMED || operation.getStatus() == OperationStatus.COMPLETED)
                     && operation.getDoctors().stream().anyMatch(operationDoctor -> operationDoctor.getId().equals(doctor.getId()));
         }
 

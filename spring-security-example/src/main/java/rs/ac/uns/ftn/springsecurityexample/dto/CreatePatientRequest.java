@@ -9,6 +9,12 @@ import rs.ac.uns.ftn.springsecurityexample.model.Gender;
 
 public class CreatePatientRequest {
 
+    @NotBlank(message = "Korisnicko ime je obavezno.")
+    @Size(min = 3, max = 64, message = "Korisnicko ime mora imati između 3 i 64 karaktera.")
+    private String username;
+    @NotBlank(message = "Lozinka je obavezna.")
+    @Size(min = 3, max = 128, message = "Lozinka mora imati između 3 i 128 karaktera.")
+    private String password;
     @NotBlank(message = "JMBG je obavezan.")
     @Pattern(regexp = "\\d{13}", message = "JMBG mora imati tačno 13 cifara.")
     private String jmbg;
@@ -25,6 +31,22 @@ public class CreatePatientRequest {
     private String phone;
     @NotNull(message = "Pol je obavezan.")
     private Gender gender;
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
     public String getJmbg() {
         return jmbg;

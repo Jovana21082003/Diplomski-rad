@@ -39,6 +39,7 @@ export class WorkspaceFormComponent implements OnInit, OnChanges {
   notice = '';
   noticeType: 'success' | 'error' = 'success';
   fieldErrors: Record<string, string> = {};
+  showPassword = false;
 
   constructor(
     private fb: FormBuilder,
@@ -93,7 +94,7 @@ export class WorkspaceFormComponent implements OnInit, OnChanges {
 
   get pageDescription(): string {
     return {
-      patient: 'Unesi osnovne podatke, a karton će biti automatski kreiran na backendu.',
+      patient: 'Unesi osnovne podatke i pristupne podatke, a backend će odmah kreirati nalog i elektronski karton.',
       employee: 'Kreiraj novi nalog i poveži ga sa odgovarajućom vrstom zaposlenog.',
       examination: 'Zakazivanje koristi backend provere za lekara, pacijenta, tehničara i ordinaciju.',
       operation: 'Operacija prolazi kroz timsku proveru, avans i potvrdu iz preoperativnog pregleda pre konačne potvrde.',
@@ -301,8 +302,13 @@ export class WorkspaceFormComponent implements OnInit, OnChanges {
     this.notice = '';
     this.clearErrors();
     this.formKind = kind;
+    this.showPassword = false;
     this.buildForm();
     this.loadDependencies();
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   private isSupportedKind(kind: string): kind is FormKind {
@@ -321,6 +327,8 @@ export class WorkspaceFormComponent implements OnInit, OnChanges {
     switch (this.formKind) {
       case 'patient':
         this.form = this.fb.group({
+          username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(64)]],
+          password: ['123', [Validators.required, Validators.minLength(3), Validators.maxLength(128)]],
           jmbg: ['', [Validators.required, Validators.pattern(/^\d{13}$/)]],
           firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
           lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],

@@ -208,8 +208,7 @@ export class DoctorExaminationDetailComponent implements OnInit {
       `Praktična količina po primeni: ${practical}`,
       `Učestalost: ${result.frequencyPerDay} puta dnevno`,
       duration ? `Trajanje: ${duration}` : null,
-      `Ukupno dnevno: ${totalDaily}`,
-      result.administrationInstruction ? `Napomena: ${result.administrationInstruction}` : null
+      `Ukupno dnevno: ${totalDaily}`
     ].filter(Boolean).join('\n');
 
     const control = this.completionForm.get('findingText');
