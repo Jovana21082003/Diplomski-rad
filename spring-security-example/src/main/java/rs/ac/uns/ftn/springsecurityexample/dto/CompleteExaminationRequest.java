@@ -7,6 +7,7 @@ public class CompleteExaminationRequest {
     private LocalDateTime performedAt;
     private Long doctorId;
     private String findingText;
+    private Boolean approvedForOperation;
 
     public LocalDateTime getPerformedAt() {
         return performedAt;
@@ -30,5 +31,13 @@ public class CompleteExaminationRequest {
 
     public void setFindingText(String findingText) {
         this.findingText = findingText;
+    }
+
+    public Boolean getApprovedForOperation() {
+        return approvedForOperation;
+    }
+
+    public void setApprovedForOperation(Boolean approvedForOperation) {
+        this.approvedForOperation = approvedForOperation;
     }
 }

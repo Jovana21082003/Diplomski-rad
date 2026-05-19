@@ -18,8 +18,11 @@ import rs.ac.uns.ftn.springsecurityexample.model.MedicalRecord;
 import rs.ac.uns.ftn.springsecurityexample.model.MedicalStaffType;
 import rs.ac.uns.ftn.springsecurityexample.model.MedicalTechnician;
 import rs.ac.uns.ftn.springsecurityexample.model.NonMedicalStaffType;
+import rs.ac.uns.ftn.springsecurityexample.model.Operation;
+import rs.ac.uns.ftn.springsecurityexample.model.OperationStatus;
 import rs.ac.uns.ftn.springsecurityexample.model.Patient;
 import rs.ac.uns.ftn.springsecurityexample.model.PreoperativeExamination;
+import rs.ac.uns.ftn.springsecurityexample.model.Report;
 import rs.ac.uns.ftn.springsecurityexample.model.Role;
 import rs.ac.uns.ftn.springsecurityexample.model.Room;
 import rs.ac.uns.ftn.springsecurityexample.model.RoomType;
@@ -29,7 +32,9 @@ import rs.ac.uns.ftn.springsecurityexample.model.User;
 import rs.ac.uns.ftn.springsecurityexample.repository.DepartmentRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationTypeRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.OperationRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.PatientRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.ReportRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.RoleRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.RoomRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.SalaryRepository;
@@ -55,6 +60,8 @@ public class DataInitializer {
             PatientRepository patientRepository,
             ExaminationTypeRepository examinationTypeRepository,
             ExaminationRepository examinationRepository,
+            OperationRepository operationRepository,
+            ReportRepository reportRepository,
             SalaryRepository salaryRepository,
             PasswordEncoder passwordEncoder
     ) {
@@ -134,6 +141,29 @@ public class DataInitializer {
             doctorUser = userRepository.save(doctorUser);
             doctor = (Doctor) doctorUser.getWorker();
 
+            Doctor anesthesiologist = new Doctor();
+            anesthesiologist.setFirstName("Nikola");
+            anesthesiologist.setLastName("Anic");
+            anesthesiologist.setEmail("nikola.anic@orl.rs");
+            anesthesiologist.setProfessionalTitle("Specijalista anesteziologije");
+            anesthesiologist.setEducationLevel("Medicinski fakultet");
+            anesthesiologist.setMedicalStaffType(MedicalStaffType.DOCTOR);
+            anesthesiologist.setDepartment(orlDepartment);
+            anesthesiologist.setSpecialization("Anesteziologija");
+            anesthesiologist.setSubspecialization("Opšta anestezija");
+            anesthesiologist.setSupervisor(administrativeWorker);
+
+            User anesthesiologistUser = createUser(
+                    "dr.anic",
+                    "123",
+                    List.of(roleUser, roleDoctor),
+                    passwordEncoder
+            );
+            anesthesiologistUser.setWorker(anesthesiologist);
+            anesthesiologist.setUser(anesthesiologistUser);
+            anesthesiologistUser = userRepository.save(anesthesiologistUser);
+            anesthesiologist = (Doctor) anesthesiologistUser.getWorker();
+
             MedicalTechnician nurse = new MedicalTechnician();
             nurse.setFirstName("Ivana");
             nurse.setLastName("Ivic");
@@ -155,6 +185,48 @@ public class DataInitializer {
             nurse.setUser(nurseUser);
             nurseUser = userRepository.save(nurseUser);
             nurse = (MedicalTechnician) nurseUser.getWorker();
+
+            MedicalTechnician anesthesiaNurse = new MedicalTechnician();
+            anesthesiaNurse.setFirstName("Jelena");
+            anesthesiaNurse.setLastName("Jelic");
+            anesthesiaNurse.setEmail("jelena.jelic@orl.rs");
+            anesthesiaNurse.setProfessionalTitle("Medicinska sestra");
+            anesthesiaNurse.setEducationLevel("Srednja medicinska škola");
+            anesthesiaNurse.setMedicalStaffType(MedicalStaffType.MEDICAL_TECHNICIAN);
+            anesthesiaNurse.setDepartment(orlDepartment);
+            anesthesiaNurse.setProfile("Anesteticar");
+            anesthesiaNurse.setSupervisor(doctor);
+
+            User anesthesiaNurseUser = createUser(
+                    "sestra.jelena",
+                    "123",
+                    List.of(roleUser, roleNurse),
+                    passwordEncoder
+            );
+            anesthesiaNurseUser.setWorker(anesthesiaNurse);
+            anesthesiaNurse.setUser(anesthesiaNurseUser);
+            anesthesiaNurseUser = userRepository.save(anesthesiaNurseUser);
+
+            MedicalTechnician instrumentNurse = new MedicalTechnician();
+            instrumentNurse.setFirstName("Sofija");
+            instrumentNurse.setLastName("Savic");
+            instrumentNurse.setEmail("sofija.savic@orl.rs");
+            instrumentNurse.setProfessionalTitle("Medicinska sestra");
+            instrumentNurse.setEducationLevel("Srednja medicinska škola");
+            instrumentNurse.setMedicalStaffType(MedicalStaffType.MEDICAL_TECHNICIAN);
+            instrumentNurse.setDepartment(orlDepartment);
+            instrumentNurse.setProfile("Instrumentarka");
+            instrumentNurse.setSupervisor(doctor);
+
+            User instrumentNurseUser = createUser(
+                    "sestra.sofija",
+                    "123",
+                    List.of(roleUser, roleNurse),
+                    passwordEncoder
+            );
+            instrumentNurseUser.setWorker(instrumentNurse);
+            instrumentNurse.setUser(instrumentNurseUser);
+            userRepository.save(instrumentNurseUser);
 
             Accountant accountant = new Accountant();
             accountant.setFirstName("Rada");
@@ -217,8 +289,8 @@ public class DataInitializer {
             PreoperativeExamination completedExamination = new PreoperativeExamination();
             completedExamination.setExaminationKind(rs.ac.uns.ftn.springsecurityexample.model.ExaminationKind.PREOPERATIVE);
             completedExamination.setScheduledBy(administrativeWorker);
-            completedExamination.setDoctor(doctor);
-            completedExamination.setNurse(nurse);
+            completedExamination.setDoctor(anesthesiologist);
+            completedExamination.setNurse(anesthesiaNurse);
             completedExamination.setPatient(patientForReport);
             completedExamination.setRoom(ordination);
             completedExamination.setScheduledAt(LocalDateTime.of(2026, 4, 28, 9, 30));
@@ -227,6 +299,34 @@ public class DataInitializer {
             completedExamination.setOperationMessage("Pacijent pripremljen za planiranu operaciju sinusa.");
             completedExamination.setAsaClassification(AsaClassification.ASA_II);
             completedExamination.setStatus(ExaminationStatus.COMPLETED);
+            examinationRepository.save(completedExamination);
+
+            Report completedPreoperativeReport = new Report();
+            completedPreoperativeReport.setDoctor(anesthesiologist);
+            completedPreoperativeReport.setFindingText("Preoperativni pregled završen. Pacijent je odobren za planiranu operaciju.");
+            completedPreoperativeReport.setCreatedAt(LocalDateTime.of(2026, 4, 28, 10, 0));
+            completedPreoperativeReport.setApprovedForOperation(true);
+            completedPreoperativeReport.setMedicalRecord(patientForReport.getMedicalRecord());
+            completedPreoperativeReport.setExamination(completedExamination);
+            reportRepository.save(completedPreoperativeReport);
+            patientForReport.getMedicalRecord().getReports().add(completedPreoperativeReport);
+
+            Operation scheduledOperation = new Operation();
+            scheduledOperation.setPatient(patientForReport);
+            scheduledOperation.setScheduledBy(administrativeWorker);
+            scheduledOperation.setRoom(hall);
+            scheduledOperation.setPreoperativeExamination(completedExamination);
+            scheduledOperation.setDoctors(List.of(doctor, anesthesiologist));
+            scheduledOperation.setNurses(List.of(anesthesiaNurse, instrumentNurse));
+            scheduledOperation.setScheduledAt(LocalDateTime.of(2026, 5, 22, 8, 30));
+            scheduledOperation.setPlannedEndAt(LocalDateTime.of(2026, 5, 22, 10, 30));
+            scheduledOperation.setDurationMinutes(120);
+            scheduledOperation.setAdvanceAmount(new BigDecimal("45000.00"));
+            scheduledOperation.setAdvancePaid(true);
+            scheduledOperation.setAdvancePaidAt(LocalDateTime.of(2026, 5, 15, 11, 0));
+            scheduledOperation.setStatus(OperationStatus.CONFIRMED);
+            scheduledOperation = operationRepository.save(scheduledOperation);
+            completedExamination.setOperation(scheduledOperation);
             examinationRepository.save(completedExamination);
 
             Salary doctorSalary = new Salary();

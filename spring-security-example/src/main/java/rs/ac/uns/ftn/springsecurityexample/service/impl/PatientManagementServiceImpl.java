@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.springsecurityexample.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,9 +13,13 @@ import rs.ac.uns.ftn.springsecurityexample.model.Doctor;
 import rs.ac.uns.ftn.springsecurityexample.model.MedicalRecord;
 import rs.ac.uns.ftn.springsecurityexample.model.Patient;
 import rs.ac.uns.ftn.springsecurityexample.model.Report;
+import rs.ac.uns.ftn.springsecurityexample.model.Role;
+import rs.ac.uns.ftn.springsecurityexample.model.User;
 import rs.ac.uns.ftn.springsecurityexample.repository.DoctorRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.PatientRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ReportRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.RoleRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.UserRepository;
 import rs.ac.uns.ftn.springsecurityexample.service.PatientManagementService;
 
 import java.time.LocalDateTime;
@@ -36,6 +41,15 @@ public class PatientManagementServiceImpl implements PatientManagementService {
     @Autowired
     private DoctorRepository doctorRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
     @Transactional
     public PatientResponse createPatient(CreatePatientRequest request) {
@@ -43,6 +57,9 @@ public class PatientManagementServiceImpl implements PatientManagementService {
 
         if (patientRepository.existsByJmbg(request.getJmbg())) {
             throw new ResponseStatusException(BAD_REQUEST, "Pacijent sa ovim JMBG-om vec postoji.");
+        }
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new ResponseStatusException(BAD_REQUEST, "Korisnicko ime vec postoji.");
         }
 
         Patient patient = new Patient();
@@ -52,6 +69,15 @@ public class PatientManagementServiceImpl implements PatientManagementService {
         patient.setEmail(request.getEmail());
         patient.setPhone(request.getPhone());
         patient.setGender(request.getGender());
+
+        User user = new User();
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setEnabled(true);
+        user.setRoles(List.of(findRole("ROLE_USER"), findRole("ROLE_PATIENT")));
+
+        patient.setUser(user);
+        user.setPatient(patient);
 
         MedicalRecord medicalRecord = new MedicalRecord();
         medicalRecord.setPatient(patient);
@@ -112,6 +138,12 @@ public class PatientManagementServiceImpl implements PatientManagementService {
     }
 
     private void validatePatientRequest(CreatePatientRequest request) {
+        if (request.getUsername() == null || request.getUsername().isBlank()) {
+            throw new ResponseStatusException(BAD_REQUEST, "Korisnicko ime je obavezno.");
+        }
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new ResponseStatusException(BAD_REQUEST, "Lozinka je obavezna.");
+        }
         if (request.getJmbg() == null || request.getJmbg().isBlank()) {
             throw new ResponseStatusException(BAD_REQUEST, "JMBG je obavezan.");
         }
@@ -124,6 +156,11 @@ public class PatientManagementServiceImpl implements PatientManagementService {
         if (request.getGender() == null) {
             throw new ResponseStatusException(BAD_REQUEST, "Pol pacijenta je obavezan.");
         }
+    }
+
+    private Role findRole(String roleName) {
+        return roleRepository.findByName(roleName).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Rola nije pronadjena: " + roleName));
     }
 
     private PatientResponse mapToResponse(Patient patient) {
@@ -152,6 +189,7 @@ public class PatientManagementServiceImpl implements PatientManagementService {
         response.setId(report.getId());
         response.setFindingText(report.getFindingText());
         response.setCreatedAt(report.getCreatedAt());
+        response.setApprovedForOperation(report.getApprovedForOperation());
         if (report.getDoctor() != null) {
             response.setDoctorId(report.getDoctor().getId());
             response.setDoctorName(report.getDoctor().getFirstName() + " " + report.getDoctor().getLastName());

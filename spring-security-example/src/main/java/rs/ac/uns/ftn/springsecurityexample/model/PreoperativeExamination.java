@@ -6,6 +6,10 @@ import jakarta.persistence.*;
 @Table(name = "PREOPERATIVE_EXAMINATIONS")
 public class PreoperativeExamination extends Examination {
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "operation_id")
+    private Operation operation;
+
     @Column(name = "operation_message", nullable = false)
     private String operationMessage;
 
@@ -15,6 +19,14 @@ public class PreoperativeExamination extends Examination {
 
     public String getOperationMessage() {
         return operationMessage;
+    }
+
+    public Operation getOperation() {
+        return operation;
+    }
+
+    public void setOperation(Operation operation) {
+        this.operation = operation;
     }
 
     public void setOperationMessage(String operationMessage) {

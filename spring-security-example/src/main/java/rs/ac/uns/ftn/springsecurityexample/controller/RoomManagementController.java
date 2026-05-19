@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.springsecurityexample.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -29,7 +30,7 @@ public class RoomManagementController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Dodavanje prostorije")
-    public ResponseEntity<RoomResponse> create(@RequestBody CreateRoomRequest request) {
+    public ResponseEntity<RoomResponse> create(@Valid @RequestBody CreateRoomRequest request) {
         return new ResponseEntity<>(roomManagementService.create(request), HttpStatus.CREATED);
     }
 

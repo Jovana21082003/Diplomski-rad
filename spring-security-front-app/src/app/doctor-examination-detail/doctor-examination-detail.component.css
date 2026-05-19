@@ -153,6 +153,220 @@
   color: var(--color-muted);
 }
 
+.calculator-shell {
+  margin-bottom: 1.4rem;
+}
+
+.calculator-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(27, 53, 77, 0.06), rgba(255, 255, 255, 0.84));
+  border: 1px solid rgba(27, 53, 77, 0.12);
+}
+
+.calculator-toggle h3 {
+  margin: 0 0 0.35rem;
+}
+
+.calculator-toggle p {
+  margin: 0;
+}
+
+.dosage-calculator-card {
+  margin-top: 0.9rem;
+  padding: 1.1rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(27, 53, 77, 0.1);
+}
+
+.dosage-grid,
+.dosage-stat-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dosage-actions {
+  margin-top: 0.9rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dosage-result-card {
+  margin-top: 1rem;
+  border-radius: 20px;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(24, 97, 91, 0.05), rgba(255, 255, 255, 0.92));
+  border: 1px solid rgba(24, 97, 91, 0.12);
+}
+
+.dosage-result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.9rem;
+}
+
+.dosage-result-head span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--color-muted);
+}
+
+.dosage-copy {
+  margin: 1rem 0 0;
+  line-height: 1.6;
+}
+
+.dosage-warning-list {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.dosage-warning-list p {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(158, 64, 41, 0.08);
+  color: #8a2d18;
+}
+
+.semantic-search-card {
+  margin-bottom: 1.4rem;
+  padding: 1.1rem 0.7rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(24, 97, 91, 0.06), rgba(255, 255, 255, 0.82));
+  border: 1px solid rgba(24, 97, 91, 0.14);
+}
+
+.semantic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.semantic-head h3 {
+  margin: 0 0 0.35rem;
+}
+
+.semantic-head p {
+  margin: 0;
+}
+
+.literature-message {
+  margin-top: 0.9rem;
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+  background: rgba(24, 97, 91, 0.1);
+  color: var(--color-accent-strong);
+}
+
+.literature-message.error {
+  background: rgba(158, 64, 41, 0.12);
+  color: #8a2d18;
+}
+
+.literature-query-field {
+  width: calc(100% + 1rem);
+  min-height: 13rem;
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+  resize: vertical;
+}
+
+.literature-summary-card {
+  margin-top: 1rem;
+  border-radius: 20px;
+  padding: 1rem;
+  background: rgba(24, 97, 91, 0.09);
+  border: 1px solid rgba(24, 97, 91, 0.16);
+}
+
+.literature-summary-card p {
+  margin: 0.75rem 0 0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.literature-sources-card {
+  margin-top: 1rem;
+  border-radius: 20px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(27, 53, 77, 0.08);
+}
+
+.literature-source-list {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.literature-source-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(24, 97, 91, 0.05);
+}
+
+.literature-source-item strong {
+  display: block;
+}
+
+.literature-source-item span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.literature-result-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.literature-result-meta span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.literature-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.literature-badges span {
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(24, 97, 91, 0.08);
+  color: var(--color-accent-strong);
+}
+
+.literature-actions {
+  margin-top: 0.8rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .form-grid {
   display: grid;
   gap: 0.9rem;
@@ -174,6 +388,7 @@
 }
 
 input,
+select,
 textarea {
   width: 100%;
   border-radius: 16px;
@@ -183,6 +398,10 @@ textarea {
   font: inherit;
   color: var(--color-text);
   outline: none;
+}
+
+.approval-field select {
+  min-height: 3.25rem;
 }
 
 .form-actions {
@@ -217,7 +436,9 @@ textarea {
 
 @media (max-width: 900px) {
   .detail-grid,
-  .chart-preview-grid {
+  .chart-preview-grid,
+  .dosage-grid,
+  .dosage-stat-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -229,7 +450,12 @@ textarea {
 
   .detail-header,
   .header-actions,
-  .reports-head {
+  .reports-head,
+  .calculator-toggle,
+  .semantic-head,
+  .dosage-result-head,
+  .literature-result-meta,
+  .literature-actions {
     flex-direction: column;
     align-items: stretch;
   }

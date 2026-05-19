@@ -1,0 +1,20 @@
+.app-shell {
+  min-height: 100vh;
+}
+
+router-outlet + * {
+  display: block;
+  animation: page-enter 240ms ease;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

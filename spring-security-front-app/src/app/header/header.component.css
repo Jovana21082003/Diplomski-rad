@@ -9,75 +9,52 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
-  padding: 1rem 2rem;
-  backdrop-filter: blur(18px);
-  background: rgba(247, 243, 236, 0.78);
-  border-bottom: 1px solid rgba(27, 53, 77, 0.08);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 1rem;
-  background: linear-gradient(135deg, #18615b, #0f4e49);
-  color: white;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.brand strong {
-  display: block;
-  font-size: 1rem;
-}
-
-.brand small {
-  color: var(--color-muted);
+  padding: 1rem 2rem 0.8rem;
+  backdrop-filter: blur(22px);
+  background: linear-gradient(180deg, rgba(245, 249, 252, 0.9), rgba(245, 249, 252, 0.72));
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.9rem;
 }
 
-.header-link {
-  color: var(--color-muted);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.header-button,
 .user-chip {
-  border: 0;
+  border: 1px solid rgba(18, 38, 58, 0.08);
   border-radius: 999px;
-  padding: 0.75rem 1rem;
+  padding: 0.58rem 0.7rem;
   text-decoration: none;
   cursor: pointer;
   font: inherit;
   font-weight: 700;
-}
-
-.header-button {
-  background: var(--color-accent);
-  color: white;
-}
-
-.user-chip {
-  background: rgba(24, 97, 91, 0.12);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: rgba(255, 255, 255, 0.72);
   color: var(--color-accent-strong);
+  box-shadow: var(--shadow-soft);
+}
+
+.user-chip-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #29b36a;
+  box-shadow: 0 0 0 5px rgba(41, 179, 106, 0.12);
+}
+
+.user-chip-text {
+  display: grid;
+  text-align: left;
+}
+
+.user-chip-text small {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  font-weight: 600;
 }
 
 .menu-roles {
@@ -94,8 +71,12 @@
 @media (max-width: 768px) {
   .app-header {
     padding: 1rem;
-    align-items: flex-start;
     flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .header-actions {
+    justify-content: flex-end;
   }
 }
 

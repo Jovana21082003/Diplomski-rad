@@ -1,29 +1,16 @@
-<header class="app-header">
-  <a class="brand" routerLink="/">
-    <span class="brand-mark">ORL</span>
-    <div>
-      <strong>Klinika Workspace</strong>
-      <small>Pregledi, pacijenti i osoblje</small>
-    </div>
-  </a>
-
+<header class="app-header" *ngIf="hasSignedIn()">
   <nav class="header-actions">
-    <a *ngIf="!hasSignedIn()" class="header-link" routerLink="/">Početna</a>
-
-    <ng-container *ngIf="!hasSignedIn(); else signedInBlock">
-      <a class="header-button" routerLink="/login">Log in</a>
-    </ng-container>
-
-    <ng-template #signedInBlock>
-      <button class="user-chip" [matMenuTriggerFor]="userMenu" type="button">
-        <span>{{ userName() }}</span>
-      </button>
-      <mat-menu #userMenu="matMenu">
-        <div class="menu-roles">
-          <span *ngFor="let role of roleNames()">{{ role }}</span>
-        </div>
-        <button mat-menu-item (click)="logout()">Odjava</button>
-      </mat-menu>
-    </ng-template>
+    <button class="user-chip" [matMenuTriggerFor]="userMenu" type="button">
+      <span class="user-chip-status"></span>
+      <span class="user-chip-text">
+        <strong>{{ userName() }}</strong>
+      </span>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <div class="menu-roles">
+        <span *ngFor="let role of roleNames()">{{ role }}</span>
+      </div>
+      <button mat-menu-item (click)="logout()">Odjava</button>
+    </mat-menu>
   </nav>
 </header>

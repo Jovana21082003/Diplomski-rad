@@ -25,8 +25,12 @@ public class ExaminationResponse {
     private String scheduledByName;
     private Long examinationTypeId;
     private String examinationTypeName;
+    private Long operationId;
     private String operationMessage;
     private AsaClassification asaClassification;
+    private Boolean approvedForOperation;
+    private Long reportId;
+    private LocalDateTime reportCreatedAt;
     private Long roomId;
     private String roomLabel;
     private Long departmentId;
@@ -172,6 +176,14 @@ public class ExaminationResponse {
         return operationMessage;
     }
 
+    public Long getOperationId() {
+        return operationId;
+    }
+
+    public void setOperationId(Long operationId) {
+        this.operationId = operationId;
+    }
+
     public void setOperationMessage(String operationMessage) {
         this.operationMessage = operationMessage;
     }
@@ -182,6 +194,30 @@ public class ExaminationResponse {
 
     public void setAsaClassification(AsaClassification asaClassification) {
         this.asaClassification = asaClassification;
+    }
+
+    public Boolean getApprovedForOperation() {
+        return approvedForOperation;
+    }
+
+    public void setApprovedForOperation(Boolean approvedForOperation) {
+        this.approvedForOperation = approvedForOperation;
+    }
+
+    public Long getReportId() {
+        return reportId;
+    }
+
+    public void setReportId(Long reportId) {
+        this.reportId = reportId;
+    }
+
+    public LocalDateTime getReportCreatedAt() {
+        return reportCreatedAt;
+    }
+
+    public void setReportCreatedAt(LocalDateTime reportCreatedAt) {
+        this.reportCreatedAt = reportCreatedAt;
     }
 
     public Long getRoomId() {

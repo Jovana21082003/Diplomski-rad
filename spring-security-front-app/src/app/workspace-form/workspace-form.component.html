@@ -1,10 +1,16 @@
-<section class="form-shell" *ngIf="formKind">
+<section
+  *ngIf="formKind"
+  [class.form-shell]="!embedded"
+  [class.embedded-form-shell]="embedded">
   <div class="form-header">
     <div>
+      <span class="form-eyebrow">{{ embedded ? 'Radni panel' : 'Novi unos' }}</span>
       <h1>{{ pageTitle }}</h1>
       <p>{{ pageDescription }}</p>
     </div>
-    <button class="ghost-button" type="button" (click)="backToWorkspace()">Nazad na pregled</button>
+    <button class="ghost-button" type="button" (click)="dismiss()">
+      {{ embedded ? 'Zatvori panel' : 'Nazad na pregled' }}
+    </button>
   </div>
 
   <div class="status-banner" *ngIf="notice" [class.error]="noticeType === 'error'">
@@ -15,73 +21,163 @@
     <form [formGroup]="form" class="form-grid" (ngSubmit)="submit()">
       <ng-container [ngSwitch]="formKind">
         <ng-container *ngSwitchCase="'patient'">
-          <label>
+          <label [class.invalid]="hasFieldError('username')">
+            <span>Korisničko ime</span>
+            <input type="text" formControlName="username" />
+            <small class="field-error" *ngIf="hasFieldError('username')">{{ getFieldError('username') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('password')">
+            <span>Lozinka</span>
+            <div class="password-field">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="showPassword ? 'Sakrij lozinku' : 'Prikaži lozinku'"
+                [attr.aria-pressed]="showPassword"
+                (click)="togglePasswordVisibility()">
+                <svg *ngIf="!showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5C6.5 5 2.1 8.4 1 12c1.1 3.6 5.5 7 11 7s9.9-3.4 11-7c-1.1-3.6-5.5-7-11-7Zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4Zm0-2.2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                </svg>
+                <svg *ngIf="showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3.3 2 18.7 18.7-1.4 1.4-3.2-3.2A12.8 12.8 0 0 1 12 20c-5.5 0-9.9-3.4-11-7a11.8 11.8 0 0 1 4.5-5.8L1.9 3.4 3.3 2Zm8.7 6.5 3.5 3.5a4 4 0 0 0-3.5-3.5Zm0 7.5a4 4 0 0 1-4-4c0-.6.1-1.1.3-1.6l5.3 5.3c-.5.2-1 .3-1.6.3Zm10-4c-.5 1.6-1.7 3.2-3.4 4.4l-1.5-1.5A9.8 9.8 0 0 0 20.6 12C19.5 9 16 6.5 12 6.5c-.9 0-1.8.1-2.6.4L7.7 5.2A12.7 12.7 0 0 1 12 4c5.5 0 9.9 3.4 11 8Z"/>
+                </svg>
+              </button>
+            </div>
+            <small class="field-error" *ngIf="hasFieldError('password')">{{ getFieldError('password') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('jmbg')">
             <span>JMBG</span>
             <input type="text" formControlName="jmbg" />
+            <small class="field-error" *ngIf="hasFieldError('jmbg')">{{ getFieldError('jmbg') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('firstName')">
             <span>Ime</span>
             <input type="text" formControlName="firstName" />
+            <small class="field-error" *ngIf="hasFieldError('firstName')">{{ getFieldError('firstName') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('lastName')">
             <span>Prezime</span>
             <input type="text" formControlName="lastName" />
+            <small class="field-error" *ngIf="hasFieldError('lastName')">{{ getFieldError('lastName') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('email')">
             <span>Email</span>
             <input type="email" formControlName="email" />
+            <small class="field-error" *ngIf="hasFieldError('email')">{{ getFieldError('email') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('phone')">
             <span>Telefon</span>
             <input type="text" formControlName="phone" />
+            <small class="field-error" *ngIf="hasFieldError('phone')">{{ getFieldError('phone') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('gender')">
             <span>Pol</span>
             <select formControlName="gender">
               <option value="FEMALE">Ženski</option>
               <option value="MALE">Muški</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('gender')">{{ getFieldError('gender') }}</small>
           </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'employee'">
-          <label><span>Korisničko ime</span><input type="text" formControlName="username" /></label>
-          <label><span>Lozinka</span><input type="text" formControlName="password" /></label>
-          <label><span>Ime</span><input type="text" formControlName="firstName" /></label>
-          <label><span>Prezime</span><input type="text" formControlName="lastName" /></label>
-          <label><span>Email</span><input type="email" formControlName="email" /></label>
-          <label>
+          <label [class.invalid]="hasFieldError('username')">
+            <span>Korisničko ime</span>
+            <input type="text" formControlName="username" />
+            <small class="field-error" *ngIf="hasFieldError('username')">{{ getFieldError('username') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('password')">
+            <span>Lozinka</span>
+            <div class="password-field">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="showPassword ? 'Sakrij lozinku' : 'Prikaži lozinku'"
+                [attr.aria-pressed]="showPassword"
+                (click)="togglePasswordVisibility()">
+                <svg *ngIf="!showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5C6.5 5 2.1 8.4 1 12c1.1 3.6 5.5 7 11 7s9.9-3.4 11-7c-1.1-3.6-5.5-7-11-7Zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4Zm0-2.2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                </svg>
+                <svg *ngIf="showPassword" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3.3 2 18.7 18.7-1.4 1.4-3.2-3.2A12.8 12.8 0 0 1 12 20c-5.5 0-9.9-3.4-11-7a11.8 11.8 0 0 1 4.5-5.8L1.9 3.4 3.3 2Zm8.7 6.5 3.5 3.5a4 4 0 0 0-3.5-3.5Zm0 7.5a4 4 0 0 1-4-4c0-.6.1-1.1.3-1.6l5.3 5.3c-.5.2-1 .3-1.6.3Zm10-4c-.5 1.6-1.7 3.2-3.4 4.4l-1.5-1.5A9.8 9.8 0 0 0 20.6 12C19.5 9 16 6.5 12 6.5c-.9 0-1.8.1-2.6.4L7.7 5.2A12.7 12.7 0 0 1 12 4c5.5 0 9.9 3.4 11 8Z"/>
+                </svg>
+              </button>
+            </div>
+            <small class="field-error" *ngIf="hasFieldError('password')">{{ getFieldError('password') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('firstName')">
+            <span>Ime</span>
+            <input type="text" formControlName="firstName" />
+            <small class="field-error" *ngIf="hasFieldError('firstName')">{{ getFieldError('firstName') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('lastName')">
+            <span>Prezime</span>
+            <input type="text" formControlName="lastName" />
+            <small class="field-error" *ngIf="hasFieldError('lastName')">{{ getFieldError('lastName') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('email')">
+            <span>Email</span>
+            <input type="email" formControlName="email" />
+            <small class="field-error" *ngIf="hasFieldError('email')">{{ getFieldError('email') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('employeeCategory')">
             <span>Kategorija</span>
             <select formControlName="employeeCategory">
               <option value="MEDICAL">Medicinsko osoblje</option>
               <option value="NON_MEDICAL">Nemedicinsko osoblje</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('employeeCategory')">{{ getFieldError('employeeCategory') }}</small>
           </label>
-          <label *ngIf="isMedicalEmployee()">
+          <label *ngIf="isMedicalEmployee()" [class.invalid]="hasFieldError('medicalStaffType')">
             <span>Tip medicinskog osoblja</span>
             <select formControlName="medicalStaffType">
               <option value="DOCTOR">Lekar</option>
               <option value="MEDICAL_TECHNICIAN">Medicinski tehničar</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('medicalStaffType')">{{ getFieldError('medicalStaffType') }}</small>
           </label>
-          <label *ngIf="!isMedicalEmployee()">
+          <label *ngIf="!isMedicalEmployee()" [class.invalid]="hasFieldError('nonMedicalStaffType')">
             <span>Tip nemedicinskog osoblja</span>
             <select formControlName="nonMedicalStaffType">
               <option value="ADMINISTRATIVE_WORKER">Administrativni radnik</option>
               <option value="ACCOUNTANT">Računovođa</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('nonMedicalStaffType')">{{ getFieldError('nonMedicalStaffType') }}</small>
           </label>
-          <label *ngIf="isMedicalEmployee()"><span>Stručno zvanje</span><input type="text" formControlName="professionalTitle" /></label>
-          <label *ngIf="isMedicalEmployee()"><span>Nivo obrazovanja</span><input type="text" formControlName="educationLevel" /></label>
-          <label *ngIf="isMedicalEmployee()">
+          <label *ngIf="isMedicalEmployee()" [class.invalid]="hasFieldError('professionalTitle')">
+            <span>Stručno zvanje</span>
+            <input type="text" formControlName="professionalTitle" />
+            <small class="field-error" *ngIf="hasFieldError('professionalTitle')">{{ getFieldError('professionalTitle') }}</small>
+          </label>
+          <label *ngIf="isMedicalEmployee()" [class.invalid]="hasFieldError('educationLevel')">
+            <span>Nivo obrazovanja</span>
+            <input type="text" formControlName="educationLevel" />
+            <small class="field-error" *ngIf="hasFieldError('educationLevel')">{{ getFieldError('educationLevel') }}</small>
+          </label>
+          <label *ngIf="isMedicalEmployee()" [class.invalid]="hasFieldError('departmentId')">
             <span>Odeljenje</span>
             <select formControlName="departmentId">
               <option *ngFor="let department of departments" [ngValue]="department.id">{{ department.name }}</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('departmentId')">{{ getFieldError('departmentId') }}</small>
           </label>
-          <label *ngIf="isDoctorFlow()"><span>Specijalizacija</span><input type="text" formControlName="specialization" /></label>
-          <label *ngIf="isDoctorFlow()"><span>Subspecijalizacija</span><input type="text" formControlName="subspecialization" /></label>
-          <label *ngIf="isTechnicianFlow()"><span>Profil</span><input type="text" formControlName="profile" /></label>
+          <label *ngIf="isDoctorFlow()" [class.invalid]="hasFieldError('specialization')">
+            <span>Specijalizacija</span>
+            <input type="text" formControlName="specialization" />
+            <small class="field-error" *ngIf="hasFieldError('specialization')">{{ getFieldError('specialization') }}</small>
+          </label>
+          <label *ngIf="isDoctorFlow()" [class.invalid]="hasFieldError('subspecialization')">
+            <span>Subspecijalizacija</span>
+            <input type="text" formControlName="subspecialization" />
+            <small class="field-error" *ngIf="hasFieldError('subspecialization')">{{ getFieldError('subspecialization') }}</small>
+          </label>
+          <label *ngIf="isTechnicianFlow()" [class.invalid]="hasFieldError('profile')">
+            <span>Profil</span>
+            <input type="text" formControlName="profile" />
+            <small class="field-error" *ngIf="hasFieldError('profile')">{{ getFieldError('profile') }}</small>
+          </label>
           <label>
             <span>Nadređeni</span>
             <select formControlName="supervisorId">
@@ -94,17 +190,19 @@
         </ng-container>
 
         <ng-container *ngSwitchCase="'examination'">
-          <label>
+          <label [class.invalid]="hasFieldError('patientId')">
             <span>Pacijent</span>
             <select formControlName="patientId">
               <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.firstName }} {{ patient.lastName }}</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('patientId')">{{ getFieldError('patientId') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('doctorId')">
             <span>Lekar</span>
             <select formControlName="doctorId">
               <option *ngFor="let doctor of doctorOptions" [ngValue]="doctor.id">{{ doctor.firstName }} {{ doctor.lastName }}</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('doctorId')">{{ getFieldError('doctorId') }}</small>
           </label>
           <label>
             <span>Medicinski tehničar</span>
@@ -113,30 +211,52 @@
               <option *ngFor="let nurse of nurseOptions" [ngValue]="nurse.id">{{ nurse.firstName }} {{ nurse.lastName }}</option>
             </select>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('roomId')">
             <span>Ordinacija</span>
             <select formControlName="roomId">
               <option *ngFor="let room of ordinationOptions" [ngValue]="room.id">{{ room.label }}</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('roomId')">{{ getFieldError('roomId') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('examinationKind')">
             <span>Tip pregleda</span>
             <select formControlName="examinationKind">
               <option value="GENERAL">Opšti</option>
               <option value="PREOPERATIVE">Preoperativni</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('examinationKind')">{{ getFieldError('examinationKind') }}</small>
           </label>
-          <label><span>Datum i vreme</span><input type="datetime-local" formControlName="scheduledAt" /></label>
-          <label *ngIf="isGeneralExam()">
+          <label [class.invalid]="hasFieldError('scheduledAt')">
+            <span>Datum i vreme</span>
+            <input type="datetime-local" formControlName="scheduledAt" />
+            <small class="field-error" *ngIf="hasFieldError('scheduledAt')">{{ getFieldError('scheduledAt') }}</small>
+          </label>
+          <label *ngIf="isGeneralExam()" [class.invalid]="hasFieldError('examinationTypeId')">
             <span>Vrsta pregleda</span>
             <select formControlName="examinationTypeId">
               <option *ngFor="let type of examinationTypes" [ngValue]="type.id">
                 {{ type.name }} ({{ type.durationMinutes }} min)
               </option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('examinationTypeId')">{{ getFieldError('examinationTypeId') }}</small>
           </label>
-          <label *ngIf="!isGeneralExam()"><span>Trajanje (min)</span><input type="number" formControlName="durationMinutes" /></label>
-          <label *ngIf="!isGeneralExam()">
+          <label *ngIf="!isGeneralExam()" [class.invalid]="hasFieldError('durationMinutes')">
+            <span>Trajanje (min)</span>
+            <input type="number" formControlName="durationMinutes" />
+            <small class="field-error" *ngIf="hasFieldError('durationMinutes')">{{ getFieldError('durationMinutes') }}</small>
+          </label>
+          <label *ngIf="!isGeneralExam()" [class.invalid]="hasFieldError('operationId')">
+            <span>Operacija na koju se pregled odnosi</span>
+            <select formControlName="operationId">
+              <option [ngValue]="null">Odaberi operaciju</option>
+              <option *ngFor="let operation of preoperativeOperationOptions" [ngValue]="operation.id">
+                {{ formatOperationOption(operation) }}
+              </option>
+            </select>
+            <small class="picker-help">Prikazuju se samo operacije izabranog pacijenta koje još čekaju potvrdu.</small>
+            <small class="field-error" *ngIf="hasFieldError('operationId')">{{ getFieldError('operationId') }}</small>
+          </label>
+          <label *ngIf="!isGeneralExam()" [class.invalid]="hasFieldError('asaClassification')">
             <span>ASA klasifikacija</span>
             <select formControlName="asaClassification">
               <option value="ASA_I">ASA I</option>
@@ -145,45 +265,151 @@
               <option value="ASA_IV">ASA IV</option>
               <option value="ASA_V">ASA V</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('asaClassification')">{{ getFieldError('asaClassification') }}</small>
           </label>
-          <label class="full-span" *ngIf="!isGeneralExam()">
+          <label class="full-span" *ngIf="!isGeneralExam()" [class.invalid]="hasFieldError('operationMessage')">
             <span>Poruka za operaciju</span>
             <textarea rows="4" formControlName="operationMessage"></textarea>
+            <small class="field-error" *ngIf="hasFieldError('operationMessage')">{{ getFieldError('operationMessage') }}</small>
+          </label>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'operation'">
+          <label [class.invalid]="hasFieldError('patientId')">
+            <span>Pacijent</span>
+            <select formControlName="patientId">
+              <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.firstName }} {{ patient.lastName }}</option>
+            </select>
+            <small class="field-error" *ngIf="hasFieldError('patientId')">{{ getFieldError('patientId') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('roomId')">
+            <span>Sala</span>
+            <select formControlName="roomId">
+              <option *ngFor="let room of hallOptions" [ngValue]="room.id">{{ room.label }}</option>
+            </select>
+            <small class="field-error" *ngIf="hasFieldError('roomId')">{{ getFieldError('roomId') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('scheduledAt')">
+            <span>Datum i vreme operacije</span>
+            <input type="datetime-local" formControlName="scheduledAt" />
+            <small class="field-error" *ngIf="hasFieldError('scheduledAt')">{{ getFieldError('scheduledAt') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('durationMinutes')">
+            <span>Trajanje (min)</span>
+            <input type="number" formControlName="durationMinutes" />
+            <small class="field-error" *ngIf="hasFieldError('durationMinutes')">{{ getFieldError('durationMinutes') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('advanceAmount')">
+            <span>Iznos avansa (RSD)</span>
+            <input type="number" formControlName="advanceAmount" />
+            <small class="field-error" *ngIf="hasFieldError('advanceAmount')">{{ getFieldError('advanceAmount') }}</small>
+          </label>
+          <label class="full-span info-note">
+          </label>
+          <label class="full-span picker-field team-picker-field" [class.invalid]="hasFieldError('doctorIds')">
+            <span><strong>Operativni tim lekara</strong></span>
+            <div class="team-picker-grid">
+              <button
+                *ngFor="let doctor of operationDoctorOptions"
+                type="button"
+                class="team-member-card"
+                [class.selected]="isOperationMemberSelected('doctorIds', doctor.id)"
+                (click)="toggleOperationMember('doctorIds', doctor.id)">
+                <div class="team-member-main">
+                  <strong>{{ doctor.firstName }} {{ doctor.lastName }}</strong>
+                  <span>{{ operationDoctorRoleLabel(doctor) }}</span>
+                </div>
+                <div class="team-member-meta">
+                  <small>{{ operationMemberSubtitle(doctor) }}</small>
+                  <span class="selection-pill">{{ isOperationMemberSelected('doctorIds', doctor.id) ? 'Izabran' : 'Dodaj u tim' }}</span>
+                </div>
+              </button>
+            </div>
+            <small class="picker-help">Odaberi najmanje dva lekara, uključujući ORL specijalistu i anesteziologa.</small>
+            <small class="field-error" *ngIf="hasFieldError('doctorIds')">{{ getFieldError('doctorIds') }}</small>
+          </label>
+          <label class="full-span picker-field team-picker-field" [class.invalid]="hasFieldError('nurseIds')">
+            <span><strong> Operativni tim sestara/tehničara </strong></span>
+            <div class="team-picker-grid">
+              <button
+                *ngFor="let nurse of operationNurseOptions"
+                type="button"
+                class="team-member-card"
+                [class.selected]="isOperationMemberSelected('nurseIds', nurse.id)"
+                (click)="toggleOperationMember('nurseIds', nurse.id)">
+                <div class="team-member-main">
+                  <strong>{{ nurse.firstName }} {{ nurse.lastName }}</strong>
+                  <span>{{ operationNurseRoleLabel(nurse) }}</span>
+                </div>
+                <div class="team-member-meta">
+                  <small>{{ operationMemberSubtitle(nurse) }}</small>
+                  <span class="selection-pill">{{ isOperationMemberSelected('nurseIds', nurse.id) ? 'Izabrana osoba' : 'Dodaj u tim' }}</span>
+                </div>
+              </button>
+            </div>
+            <small class="picker-help">Odaberi najmanje dve osobe, uključujući anestezičara i instrumentarku.</small>
+            <small class="field-error" *ngIf="hasFieldError('nurseIds')">{{ getFieldError('nurseIds') }}</small>
           </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'department'">
-          <label><span>Naziv</span><input type="text" formControlName="name" /></label>
-          <label><span>Lokacija</span><input type="text" formControlName="location" /></label>
+          <label [class.invalid]="hasFieldError('name')">
+            <span>Naziv</span>
+            <input type="text" formControlName="name" />
+            <small class="field-error" *ngIf="hasFieldError('name')">{{ getFieldError('name') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('location')">
+            <span>Lokacija</span>
+            <input type="text" formControlName="location" />
+            <small class="field-error" *ngIf="hasFieldError('location')">{{ getFieldError('location') }}</small>
+          </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'room'">
-          <label><span>Oznaka</span><input type="text" formControlName="label" /></label>
-          <label>
+          <label [class.invalid]="hasFieldError('label')">
+            <span>Oznaka</span>
+            <input type="text" formControlName="label" />
+            <small class="field-error" *ngIf="hasFieldError('label')">{{ getFieldError('label') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('roomType')">
             <span>Tip prostorije</span>
             <select formControlName="roomType">
               <option value="ORDINATION">Ordinacija</option>
               <option value="HALL">Sala</option>
               <option value="ROOM">Soba</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('roomType')">{{ getFieldError('roomType') }}</small>
           </label>
-          <label>
+          <label [class.invalid]="hasFieldError('departmentId')">
             <span>Odeljenje</span>
             <select formControlName="departmentId">
               <option *ngFor="let department of departments" [ngValue]="department.id">{{ department.name }}</option>
             </select>
+            <small class="field-error" *ngIf="hasFieldError('departmentId')">{{ getFieldError('departmentId') }}</small>
           </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'examination-type'">
-          <label><span>Naziv</span><input type="text" formControlName="name" /></label>
-          <label><span>Trajanje (min)</span><input type="number" formControlName="durationMinutes" /></label>
-          <label class="full-span"><span>Opis</span><textarea rows="4" formControlName="description"></textarea></label>
+          <label [class.invalid]="hasFieldError('name')">
+            <span>Naziv</span>
+            <input type="text" formControlName="name" />
+            <small class="field-error" *ngIf="hasFieldError('name')">{{ getFieldError('name') }}</small>
+          </label>
+          <label [class.invalid]="hasFieldError('durationMinutes')">
+            <span>Trajanje (min)</span>
+            <input type="number" formControlName="durationMinutes" />
+            <small class="field-error" *ngIf="hasFieldError('durationMinutes')">{{ getFieldError('durationMinutes') }}</small>
+          </label>
+          <label class="full-span" [class.invalid]="hasFieldError('description')">
+            <span>Opis</span>
+            <textarea rows="4" formControlName="description"></textarea>
+            <small class="field-error" *ngIf="hasFieldError('description')">{{ getFieldError('description') }}</small>
+          </label>
         </ng-container>
       </ng-container>
 
       <div class="form-actions">
-        <button class="ghost-button" type="button" (click)="backToWorkspace()">Otkaži</button>
+        <button class="ghost-button" type="button" (click)="dismiss()">Otkaži</button>
         <button class="primary-button" type="submit" [disabled]="saving">
           {{ saving ? 'Čuvanje...' : submitLabel }}
         </button>

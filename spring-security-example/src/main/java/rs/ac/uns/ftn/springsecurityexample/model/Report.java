@@ -19,6 +19,9 @@ public class Report {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "approved_for_operation")
+    private Boolean approvedForOperation;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "medical_record_id", nullable = false)
@@ -31,6 +34,10 @@ public class Report {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "examination_id", unique = true)
     private Examination examination;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "operation_id", unique = true)
+    private Operation operation;
 
     public Long getId() {
         return id;
@@ -56,6 +63,14 @@ public class Report {
         this.createdAt = createdAt;
     }
 
+    public Boolean getApprovedForOperation() {
+        return approvedForOperation;
+    }
+
+    public void setApprovedForOperation(Boolean approvedForOperation) {
+        this.approvedForOperation = approvedForOperation;
+    }
+
     public MedicalRecord getMedicalRecord() {
         return medicalRecord;
     }
@@ -78,5 +93,13 @@ public class Report {
 
     public void setExamination(Examination examination) {
         this.examination = examination;
+    }
+
+    public Operation getOperation() {
+        return operation;
+    }
+
+    public void setOperation(Operation operation) {
+        this.operation = operation;
     }
 }

@@ -6,6 +6,7 @@ import { WorkspaceComponent } from './workspace/workspace.component';
 import { WorkspaceFormComponent } from './workspace-form/workspace-form.component';
 import { DoctorExaminationDetailComponent } from './doctor-examination-detail/doctor-examination-detail.component';
 import { DoctorPatientChartComponent } from './doctor-patient-chart/doctor-patient-chart.component';
+import { DoctorOperationDetailComponent } from './doctor-operation-detail/doctor-operation-detail.component';
 
 const routes: Routes = [
   {
@@ -28,6 +29,10 @@ const routes: Routes = [
   {
     path: 'workspace/examinations/:id',
     component: DoctorExaminationDetailComponent,
+  },
+  {
+    path: 'workspace/operations/:id',
+    component: DoctorOperationDetailComponent,
   },
   {
     path: 'workspace/patients/:id',

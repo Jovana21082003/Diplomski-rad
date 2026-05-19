@@ -18,6 +18,7 @@ import rs.ac.uns.ftn.springsecurityexample.repository.RoomRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationTypeRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.MedicalTechnicianRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.OperationRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.PatientRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.ReportRepository;
 import rs.ac.uns.ftn.springsecurityexample.service.ExaminationManagementService;
@@ -56,6 +57,9 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
     @Autowired
     private ReportRepository reportRepository;
 
+    @Autowired
+    private OperationRepository operationRepository;
+
     @Override
     @Transactional
     public ExaminationResponse schedule(CreateExaminationRequest request) {
@@ -87,8 +91,22 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         if (nurse != null && (nurse.getDepartment() == null || !nurse.getDepartment().getId().equals(room.getDepartment().getId()))) {
             throw new ResponseStatusException(BAD_REQUEST, "Medicinska sestra/tehnicar ne radi na odeljenju kome pripada izabrana ordinacija.");
         }
+        if (request.getExaminationKind() == ExaminationKind.PREOPERATIVE && !isAnesthesiologist(doctor)) {
+            throw new ResponseStatusException(BAD_REQUEST, "Preoperativni pregled mora biti dodeljen anesteziologu.");
+        }
 
         Examination examination = buildExamination(request);
+        if (examination instanceof PreoperativeExamination preoperativeExamination) {
+            Operation operation = operationRepository.findById(request.getOperationId())
+                    .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Operacija nije pronadjena."));
+            if (!operation.getPatient().getId().equals(patient.getId())) {
+                throw new ResponseStatusException(BAD_REQUEST, "Preoperativni pregled mora biti vezan za operaciju istog pacijenta.");
+            }
+            if (operation.getStatus() != OperationStatus.PENDING_CONFIRMATION) {
+                throw new ResponseStatusException(BAD_REQUEST, "Preoperativni pregled se moze vezati samo za operaciju koja ceka potvrdu.");
+            }
+            preoperativeExamination.setOperation(operation);
+        }
         validateScheduleAvailability(doctor, nurse, patient, room, request.getScheduledAt(), examination.getPlannedEndAt());
         examination.setScheduledBy(scheduledBy);
         examination.setDoctor(doctor);
@@ -131,6 +149,9 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         if (request.getFindingText() == null || request.getFindingText().isBlank()) {
             throw new ResponseStatusException(BAD_REQUEST, "Tekst izvestaja je obavezan za zavrsavanje pregleda.");
         }
+        if (examination.getExaminationKind() == ExaminationKind.PREOPERATIVE && request.getApprovedForOperation() == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Za preoperativni pregled lekar mora potvrditi da li je pacijent odobren za operaciju.");
+        }
         if (reportRepository.existsByExaminationId(examinationId)) {
             throw new ResponseStatusException(BAD_REQUEST, "Izvestaj za ovaj pregled vec postoji.");
         }
@@ -149,6 +170,9 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         report.setDoctor(doctor);
         report.setFindingText(request.getFindingText());
         report.setCreatedAt(performedAt);
+        report.setApprovedForOperation(examination.getExaminationKind() == ExaminationKind.PREOPERATIVE
+                ? request.getApprovedForOperation()
+                : null);
         report.setMedicalRecord(examination.getPatient().getMedicalRecord());
         report.setExamination(examination);
 
@@ -250,6 +274,9 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
                 if (request.getAsaClassification() == null) {
                     throw new ResponseStatusException(BAD_REQUEST, "ASA klasifikacija je obavezna za preoperativni pregled.");
                 }
+                if (request.getOperationId() == null) {
+                    throw new ResponseStatusException(BAD_REQUEST, "Preoperativni pregled mora biti vezan za konkretnu operaciju.");
+                }
             }
         }
     }
@@ -341,8 +368,15 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         }
 
         if (examination instanceof PreoperativeExamination preoperativeExamination) {
+            response.setOperationId(preoperativeExamination.getOperation() != null ? preoperativeExamination.getOperation().getId() : null);
             response.setOperationMessage(preoperativeExamination.getOperationMessage());
             response.setAsaClassification(preoperativeExamination.getAsaClassification());
+        }
+
+        if (examination.getReport() != null) {
+            response.setReportId(examination.getReport().getId());
+            response.setReportCreatedAt(examination.getReport().getCreatedAt());
+            response.setApprovedForOperation(examination.getReport().getApprovedForOperation());
         }
 
         if (examination.getNurse() != null) {
@@ -379,10 +413,16 @@ public class ExaminationManagementServiceImpl implements ExaminationManagementSe
         response.setId(report.getId());
         response.setFindingText(report.getFindingText());
         response.setCreatedAt(report.getCreatedAt());
+        response.setApprovedForOperation(report.getApprovedForOperation());
         if (report.getDoctor() != null) {
             response.setDoctorId(report.getDoctor().getId());
             response.setDoctorName(report.getDoctor().getFirstName() + " " + report.getDoctor().getLastName());
         }
         return response;
+    }
+
+    private boolean isAnesthesiologist(Doctor doctor) {
+        String specialization = doctor.getSpecialization();
+        return specialization != null && specialization.toLowerCase().contains("anestezio");
     }
 }

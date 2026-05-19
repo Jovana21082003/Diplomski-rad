@@ -11,9 +11,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import rs.ac.uns.ftn.springsecurityexample.model.Patient;
+import rs.ac.uns.ftn.springsecurityexample.model.Room;
+import rs.ac.uns.ftn.springsecurityexample.model.RoomType;
 import rs.ac.uns.ftn.springsecurityexample.model.Worker;
 import rs.ac.uns.ftn.springsecurityexample.repository.ExaminationTypeRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.PatientRepository;
+import rs.ac.uns.ftn.springsecurityexample.repository.RoomRepository;
 import rs.ac.uns.ftn.springsecurityexample.repository.WorkerRepository;
 
 import java.time.LocalDateTime;
@@ -21,6 +24,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -44,14 +49,22 @@ abstract class BaseIntegrationTest {
     @Autowired
     protected ExaminationTypeRepository examinationTypeRepository;
 
+    @Autowired
+    protected RoomRepository roomRepository;
+
     protected String adminToken;
     protected String doctorToken;
     protected String nurseToken;
     protected String accountantToken;
+    protected String patientToken;
+    protected String anesthesiologistToken;
     protected Long adminWorkerId;
     protected Long doctorWorkerId;
     protected Long nurseWorkerId;
     protected Long accountantWorkerId;
+    protected Long anesthesiologistWorkerId;
+    protected Long anesthesiaNurseWorkerId;
+    protected Long instrumentNurseWorkerId;
 
     protected static final AtomicInteger COUNTER = new AtomicInteger(1000);
     protected static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
@@ -62,10 +75,15 @@ abstract class BaseIntegrationTest {
         doctorToken = loginAndExtractToken("dr.jovanovic", "123");
         nurseToken = loginAndExtractToken("sestra.ivana", "123");
         accountantToken = loginAndExtractToken("racunovodja.rada", "123");
+        patientToken = loginAndExtractToken("marija.markovic", "123");
+        anesthesiologistToken = loginAndExtractToken("dr.anic", "123");
         adminWorkerId = findWorkerId("admin.radnik");
         doctorWorkerId = findWorkerId("dr.jovanovic");
         nurseWorkerId = findWorkerId("sestra.ivana");
         accountantWorkerId = findWorkerId("racunovodja.rada");
+        anesthesiologistWorkerId = findWorkerId("dr.anic");
+        anesthesiaNurseWorkerId = findWorkerId("sestra.jelena");
+        instrumentNurseWorkerId = findWorkerId("sestra.sofija");
     }
 
     protected String loginAndExtractToken(String username, String password) throws Exception {
@@ -180,6 +198,73 @@ abstract class BaseIntegrationTest {
     protected Long findWorkerId(String username) {
         Worker worker = workerRepository.findByUserUsername(username).orElseThrow();
         return worker.getId();
+    }
+
+    protected Long findPatientIdByJmbg(String jmbg) {
+        return patientRepository.findByJmbg(jmbg).orElseThrow().getId();
+    }
+
+    protected Long findHallId() {
+        Room hall = roomRepository.findAllByRoomTypeOrderByIdAsc(RoomType.HALL).stream().findFirst().orElseThrow();
+        return hall.getId();
+    }
+
+    protected Long findOrdinationId() {
+        Room ordination = roomRepository.findAllByRoomTypeOrderByIdAsc(RoomType.ORDINATION).stream().findFirst().orElseThrow();
+        return ordination.getId();
+    }
+
+    protected Long scheduleApprovedPreoperative(Long operationId, Long patientId, LocalDateTime scheduledAt) throws Exception {
+        Long ordinationId = findOrdinationId();
+
+        MvcResult scheduleResult = mockMvc.perform(post("/api/examinations")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", bearer(adminToken))
+                        .content("""
+                                {
+                                  "scheduledById": %d,
+                                  "patientId": %d,
+                                  "doctorId": %d,
+                                  "nurseId": %d,
+                                  "examinationKind": "PREOPERATIVE",
+                                  "roomId": %d,
+                                  "scheduledAt": "%s",
+                                  "durationMinutes": 45,
+                                  "operationId": %d,
+                                  "operationMessage": "Preoperativni pregled za planiranu operaciju.",
+                                  "asaClassification": "ASA_II"
+                                }
+                                """.formatted(
+                                adminWorkerId,
+                                patientId,
+                                anesthesiologistWorkerId,
+                                anesthesiaNurseWorkerId,
+                                ordinationId,
+                                format(scheduledAt),
+                                operationId
+                        )))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        Long examinationId = objectMapper.readTree(scheduleResult.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(patch("/api/examinations/{examinationId}/complete", examinationId)
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", bearer(anesthesiologistToken))
+                        .content("""
+                                {
+                                  "doctorId": %d,
+                                  "performedAt": "%s",
+                                  "findingText": "Pacijent je odobren za planiranu operaciju.",
+                                  "approvedForOperation": true
+                                }
+                                """.formatted(
+                                anesthesiologistWorkerId,
+                                format(scheduledAt.plusMinutes(45))
+                        )))
+                .andExpect(status().isOk());
+
+        return examinationId;
     }
 
     protected String uniqueJmbg() {

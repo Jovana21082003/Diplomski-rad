@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.springsecurityexample.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -30,7 +31,7 @@ public class PatientManagementController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Dodavanje novog pacijenta i automatsko kreiranje elektronskog kartona")
-    public ResponseEntity<PatientResponse> create(@RequestBody CreatePatientRequest request) {
+    public ResponseEntity<PatientResponse> create(@Valid @RequestBody CreatePatientRequest request) {
         return new ResponseEntity<>(patientManagementService.createPatient(request), HttpStatus.CREATED);
     }
 
@@ -61,7 +62,7 @@ public class PatientManagementController {
     @PostMapping("/{patientId}/reports")
     @PreAuthorize("hasAuthority('ROLE_DOCTOR')")
     @Operation(summary = "Dodavanje izvestaja u pacijentov karton")
-    public ResponseEntity<PatientResponse> addReport(@PathVariable Long patientId, @RequestBody CreateReportRequest request) {
+    public ResponseEntity<PatientResponse> addReport(@PathVariable Long patientId, @Valid @RequestBody CreateReportRequest request) {
         return ResponseEntity.ok(patientManagementService.addReport(patientId, request));
     }
 

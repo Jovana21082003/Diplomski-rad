@@ -34,6 +34,9 @@ export class ConfigService {
   private _rooms_url = this._api_url + '/rooms';
   private _examinations_url = this._api_url + '/examinations';
   private _examination_types_url = this._api_url + '/examination-types';
+  private _operations_url = this._api_url + '/operations';
+  private _literature_url = this._api_url + '/literature';
+  private _pediatric_dosage_url = this._api_url + '/pediatric-dosage';
 
   get foo_url(): string {
     return this._foo_url;
@@ -67,6 +70,18 @@ export class ConfigService {
 
   get examination_types_url(): string {
     return this._examination_types_url;
+  }
+
+  get operations_url(): string {
+    return this._operations_url;
+  }
+
+  get literature_url(): string {
+    return this._literature_url;
+  }
+
+  get pediatric_dosage_url(): string {
+    return this._pediatric_dosage_url;
   }
 
 }
