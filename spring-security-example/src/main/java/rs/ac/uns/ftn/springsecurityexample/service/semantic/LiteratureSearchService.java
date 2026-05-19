@@ -49,15 +49,18 @@ public class LiteratureSearchService {
     private final JdbcTemplate jdbcTemplate;
     private final SemanticSearchProperties properties;
     private final PythonEmbeddingClient embeddingClient;
+    private final LiteratureSummaryClient literatureSummaryClient;
 
     public LiteratureSearchService(
             JdbcTemplate jdbcTemplate,
             SemanticSearchProperties properties,
-            PythonEmbeddingClient embeddingClient
+            PythonEmbeddingClient embeddingClient,
+            LiteratureSummaryClient literatureSummaryClient
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.properties = properties;
         this.embeddingClient = embeddingClient;
+        this.literatureSummaryClient = literatureSummaryClient;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -140,7 +143,14 @@ public class LiteratureSearchService {
                 properties.getMaxResults()
         );
 
-        return new LiteratureSearchResponse(normalizedQuery, results);
+        LiteratureSummaryClient.SummaryResult summaryResult = literatureSummaryClient.summarize(normalizedQuery, results);
+        return new LiteratureSearchResponse(
+                normalizedQuery,
+                summaryResult.summary(),
+                summaryResult.model(),
+                summaryResult.generated(),
+                results
+        );
     }
 
     public LiteratureReindexResponse reindex() {

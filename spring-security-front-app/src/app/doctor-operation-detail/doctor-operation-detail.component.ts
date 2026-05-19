@@ -13,6 +13,8 @@ export class DoctorOperationDetailComponent implements OnInit {
   patient: any = null;
   semanticQuery = '';
   literatureResults: any[] = [];
+  literatureSummary = '';
+  literatureSummaryModel = '';
   searchingLiterature = false;
   literatureMessage = '';
   literatureMessageType: 'info' | 'error' = 'info';
@@ -81,6 +83,22 @@ export class DoctorOperationDetailComponent implements OnInit {
     return Array.isArray(this.patient?.reports) ? this.patient.reports.slice(0, 3) : [];
   }
 
+  get literatureSources(): any[] {
+    if (!Array.isArray(this.literatureResults)) {
+      return [];
+    }
+
+    const seen = new Set<string>();
+    return this.literatureResults.filter((result: any) => {
+      const key = `${result?.title || ''}|${result?.fileName || ''}|${result?.publicationYear || ''}`;
+      if (!key.trim() || seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  }
+
   submitReport(): void {
     if (this.reportForm.invalid || !this.operation) {
       this.reportForm.markAllAsTouched();
@@ -115,6 +133,8 @@ export class DoctorOperationDetailComponent implements OnInit {
     const query = this.semanticQuery.trim();
     if (!query) {
       this.literatureResults = [];
+      this.literatureSummary = '';
+      this.literatureSummaryModel = '';
       this.literatureMessage = 'Unesi pitanje, simptom, dijagnozu ili terapijsku dilemu za semantičku pretragu.';
       this.literatureMessageType = 'info';
       return;
@@ -127,7 +147,9 @@ export class DoctorOperationDetailComponent implements OnInit {
       next: (response: any) => {
         this.searchingLiterature = false;
         this.literatureResults = Array.isArray(response?.results) ? response.results : [];
-        this.literatureMessage = this.literatureResults.length
+        this.literatureSummary = typeof response?.summary === 'string' ? response.summary.trim() : '';
+        this.literatureSummaryModel = typeof response?.summaryModel === 'string' ? response.summaryModel.trim() : '';
+        this.literatureMessage = (this.literatureSummary || this.literatureResults.length)
           ? ''
           : 'Nema dovoljno sličnih delova radova za ovaj upit.';
         this.literatureMessageType = 'info';
@@ -135,6 +157,8 @@ export class DoctorOperationDetailComponent implements OnInit {
       error: (error: any) => {
         this.searchingLiterature = false;
         this.literatureResults = [];
+        this.literatureSummary = '';
+        this.literatureSummaryModel = '';
         this.literatureMessage = this.extractMessage(error, 'Semantička pretraga trenutno nije dostupna.');
         this.literatureMessageType = 'error';
       }
@@ -239,6 +263,23 @@ export class DoctorOperationDetailComponent implements OnInit {
     const nextValue = currentValue
       ? `${currentValue}\n\n[Relevantan izvod iz literature]\n${excerpt}`
       : excerpt;
+    control?.setValue(nextValue);
+    control?.markAsDirty();
+  }
+
+  insertSummaryIntoReport(): void {
+    if (!this.literatureSummary) {
+      return;
+    }
+
+    const label = this.literatureSummaryModel
+      ? `[Objedinjeni sažetak literature - ${this.literatureSummaryModel}]`
+      : '[Objedinjeni sažetak literature]';
+    const control = this.reportForm.get('findingText');
+    const currentValue = control?.value?.trim() || '';
+    const nextValue = currentValue
+      ? `${currentValue}\n\n${label}\n${this.literatureSummary}`
+      : `${label}\n${this.literatureSummary}`;
     control?.setValue(nextValue);
     control?.markAsDirty();
   }

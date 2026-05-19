@@ -20,6 +20,11 @@ public class SemanticSearchProperties {
     private String embeddingServiceUrl = "http://127.0.0.1:8001/embed";
     private String queryPrefix = "query: ";
     private String passagePrefix = "passage: ";
+    private boolean summaryEnabled = true;
+    private String summaryModel = "llama3.2:3b";
+    private String summaryServiceUrl = "http://127.0.0.1:11434/api/generate";
+    private int summaryMaxChunks = 4;
+    private double summaryTemperature = 0.2;
 
     public boolean isEnabled() {
         return enabled;
@@ -123,5 +128,45 @@ public class SemanticSearchProperties {
 
     public void setPassagePrefix(String passagePrefix) {
         this.passagePrefix = passagePrefix;
+    }
+
+    public boolean isSummaryEnabled() {
+        return summaryEnabled;
+    }
+
+    public void setSummaryEnabled(boolean summaryEnabled) {
+        this.summaryEnabled = summaryEnabled;
+    }
+
+    public String getSummaryModel() {
+        return summaryModel;
+    }
+
+    public void setSummaryModel(String summaryModel) {
+        this.summaryModel = summaryModel;
+    }
+
+    public String getSummaryServiceUrl() {
+        return summaryServiceUrl;
+    }
+
+    public void setSummaryServiceUrl(String summaryServiceUrl) {
+        this.summaryServiceUrl = summaryServiceUrl;
+    }
+
+    public int getSummaryMaxChunks() {
+        return summaryMaxChunks;
+    }
+
+    public void setSummaryMaxChunks(int summaryMaxChunks) {
+        this.summaryMaxChunks = summaryMaxChunks;
+    }
+
+    public double getSummaryTemperature() {
+        return summaryTemperature;
+    }
+
+    public void setSummaryTemperature(double summaryTemperature) {
+        this.summaryTemperature = summaryTemperature;
     }
 }

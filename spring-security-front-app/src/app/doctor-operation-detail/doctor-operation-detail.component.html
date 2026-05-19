@@ -211,7 +211,8 @@
       <label class="full-span">
         <span>Pitanje za literaturu</span>
         <textarea
-          rows="4"
+          rows="6"
+          class="literature-query-field"
           [(ngModel)]="semanticQuery"
           [ngModelOptions]="{ standalone: true }"
           placeholder="Na primer: Koje su preporuke za postoperativnu negu nakon funkcionalne endoskopske hirurgije sinusa?"></textarea>
@@ -221,25 +222,38 @@
         {{ literatureMessage }}
       </div>
 
-      <div class="literature-results" *ngIf="literatureResults.length">
-        <article class="literature-result-card" *ngFor="let result of literatureResults">
-          <div class="literature-result-meta">
+      <div class="literature-summary-card" *ngIf="literatureSummary">
+        <div class="literature-result-meta">
+          <div>
+            <strong>Objedinjeni odgovor iz literature</strong>
+          </div>
+        </div>
+        <p>{{ literatureSummary }}</p>
+        <div class="literature-actions">
+          <button class="ghost-button small-button" type="button" (click)="insertSummaryIntoReport()">
+            Ubaci sažetak u izveštaj
+          </button>
+        </div>
+      </div>
+
+      <div class="literature-sources-card" *ngIf="literatureSources.length">
+        <div class="literature-result-meta">
+          <div>
+            <strong>Najrelevantniji radovi</strong>
+            <span>Naslovi radova koji su najviše doprineli odgovoru</span>
+          </div>
+        </div>
+        <div class="literature-source-list">
+          <article class="literature-source-item" *ngFor="let source of literatureSources">
             <div>
-              <strong>{{ result.title }}</strong>
-              <span>{{ result.fileName }}</span>
+              <strong>{{ source.title }}</strong>
+              <span>{{ source.fileName }}</span>
             </div>
             <div class="literature-badges">
-              <span *ngIf="result.publicationYear">{{ result.publicationYear }}</span>
-              <span>Skor {{ result.rankingScore }}</span>
+              <span *ngIf="source.publicationYear">{{ source.publicationYear }}</span>
             </div>
-          </div>
-          <p>{{ result.excerpt }}</p>
-          <div class="literature-actions">
-            <button class="ghost-button small-button" type="button" (click)="insertExcerptIntoReport(result.excerpt)">
-              Ubaci u izveštaj
-            </button>
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
     </div>
 
